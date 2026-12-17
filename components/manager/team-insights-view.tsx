@@ -708,8 +708,8 @@ export function TeamInsightsView({ initialMonth }: { initialMonth: string }) {
       </div>
 
       {/* AI Team Pulse Brief */}
-      <Card className="overflow-hidden border-primary/25 shadow-none">
-        <CardHeader className="border-b border-border bg-primary/[0.03] pb-4">
+      <Card className="overflow-hidden border-primary/25 shadow-none pt-0">
+        <CardHeader className="border-b border-border bg-primary/[0.03] py-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <CardTitle className="flex items-center gap-2 font-heading text-base font-semibold">

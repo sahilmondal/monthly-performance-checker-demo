@@ -61,7 +61,9 @@ export function OverviewView({
         if (!cancelled) setDetail(normalizeEmployeeDetail(raw));
       } catch (e) {
         if (!cancelled)
-          setError(e instanceof Error ? e.message : "Could not load your check-ins.");
+          setError(
+            e instanceof Error ? e.message : "Could not load your check-ins.",
+          );
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -73,7 +75,9 @@ export function OverviewView({
 
   const reviews = React.useMemo(
     () =>
-      [...(detail?.reviews ?? [])].sort((a, b) => b.reviewMonth.localeCompare(a.reviewMonth)),
+      [...(detail?.reviews ?? [])].sort((a, b) =>
+        b.reviewMonth.localeCompare(a.reviewMonth),
+      ),
     [detail],
   );
   const latest = reviews[0] ?? null;
@@ -98,7 +102,10 @@ export function OverviewView({
 
   if (loading) {
     return (
-      <div className="grid gap-6" aria-label="Loading your performance overview">
+      <div
+        className="grid gap-6"
+        aria-label="Loading your performance overview"
+      >
         <div className="grid gap-2">
           <div className="h-7 w-56 animate-pulse rounded-md bg-muted" />
           <div className="h-4 w-72 animate-pulse rounded bg-muted" />
@@ -129,7 +136,11 @@ export function OverviewView({
           title="Your first check-in has not landed yet"
           description="Monthly reviews appear here after Priya saves your first scorecard. Your timeline will build month by month from there."
           action={
-            <Button variant="outline" size="sm" render={<Link href="/employee/growth" />}>
+            <Button
+              variant="outline"
+              size="sm"
+              render={<Link href="/employee/growth" />}
+            >
               See what your Growth Brief will include
             </Button>
           }
@@ -150,16 +161,27 @@ export function OverviewView({
               Latest check-in · {monthLabel(latest.reviewMonth)}
             </p>
             <div className="mt-2 flex flex-wrap items-center gap-2.5">
-              <ScoreBadge score={latest.overallScore} showBandLabel className="px-3 py-1" />
+              <ScoreBadge
+                score={latest.overallScore}
+                showBandLabel
+                className="px-3 py-1"
+              />
               <DeltaPill delta={delta} suffix="vs prev month" />
             </div>
             <p className="mt-3 font-mono text-4xl leading-none font-semibold tracking-tight tabular-nums">
               {fmtScore(latest.overallScore)}
-              <span className="text-lg font-normal text-muted-foreground"> / 5.00</span>
+              <span className="text-lg font-normal text-muted-foreground">
+                {" "}
+                / 5.00
+              </span>
             </p>
             <p className="mt-2.5 text-xs text-muted-foreground">
-              {latest.managerName ? `Reviewed by ${latest.managerName}` : "Reviewed by Priya Sharma"}
-              {latest.createdAt ? ` · ${formatTimestamp(latest.createdAt)}` : ""}
+              {latest.managerName
+                ? `Reviewed by ${latest.managerName}`
+                : "Reviewed by Priya Sharma"}
+              {latest.createdAt
+                ? ` · ${formatTimestamp(latest.createdAt)}`
+                : ""}
             </p>
             <div className="mt-4 border-t border-border pt-3.5">
               <ScoreDimensionBars
@@ -172,7 +194,9 @@ export function OverviewView({
             </div>
           </div>
           <div className="min-w-0 lg:border-l lg:border-border lg:pl-5">
-            <p className="text-sm font-medium text-foreground">Manager feedback</p>
+            <p className="text-sm font-medium text-foreground">
+              Manager feedback
+            </p>
             <blockquote className="mt-2 max-w-[68ch] text-[0.95rem] leading-relaxed text-foreground/90">
               {latest.comment}
             </blockquote>
@@ -189,7 +213,9 @@ export function OverviewView({
         <Card>
           <CardHeader>
             <CardTitle>Score trajectory</CardTitle>
-            <CardDescription>Overall score by month, with dimension lines.</CardDescription>
+            <CardDescription>
+              Overall score by month, with dimension lines.
+            </CardDescription>
           </CardHeader>
           <CardContent>
             {trajectory.length < 2 ? (
@@ -199,16 +225,62 @@ export function OverviewView({
               />
             ) : (
               <>
-                <ChartContainer config={TRAJECTORY_CONFIG} className="aspect-auto h-64 w-full">
-                  <LineChart data={trajectory} margin={{ top: 8, right: 12, left: -18, bottom: 0 }}>
+                <ChartContainer
+                  config={TRAJECTORY_CONFIG}
+                  className="aspect-auto h-64 w-full"
+                >
+                  <LineChart
+                    data={trajectory}
+                    margin={{ top: 8, right: 12, left: -18, bottom: 0 }}
+                  >
                     <CartesianGrid vertical={false} />
-                    <XAxis dataKey="month" tickLine={false} axisLine={false} tickMargin={8} fontSize={12} />
-                    <YAxis domain={[0, 5]} tickLine={false} axisLine={false} tickMargin={8} fontSize={12} />
+                    <XAxis
+                      dataKey="month"
+                      tickLine={false}
+                      axisLine={false}
+                      tickMargin={8}
+                      fontSize={12}
+                    />
+                    <YAxis
+                      domain={[0, 5]}
+                      tickLine={false}
+                      axisLine={false}
+                      tickMargin={8}
+                      fontSize={12}
+                    />
                     <ChartTooltip content={<ChartTooltipContent />} />
-                    <Line type="monotone" dataKey="outputQuality" stroke="var(--color-outputQuality)" strokeWidth={1.5} dot={false} connectNulls />
-                    <Line type="monotone" dataKey="attendance" stroke="var(--color-attendance)" strokeWidth={1.5} dot={false} connectNulls />
-                    <Line type="monotone" dataKey="teamwork" stroke="var(--color-teamwork)" strokeWidth={1.5} dot={false} connectNulls />
-                    <Line type="monotone" dataKey="overall" stroke="var(--color-overall)" strokeWidth={2.5} dot={{ r: 3.5 }} connectNulls />
+                    <Line
+                      type="monotone"
+                      dataKey="outputQuality"
+                      stroke="var(--color-outputQuality)"
+                      strokeWidth={1.5}
+                      dot={false}
+                      connectNulls
+                    />
+                    <Line
+                      type="monotone"
+                      dataKey="attendance"
+                      stroke="var(--color-attendance)"
+                      strokeWidth={1.5}
+                      dot={false}
+                      connectNulls
+                    />
+                    <Line
+                      type="monotone"
+                      dataKey="teamwork"
+                      stroke="var(--color-teamwork)"
+                      strokeWidth={1.5}
+                      dot={false}
+                      connectNulls
+                    />
+                    <Line
+                      type="monotone"
+                      dataKey="overall"
+                      stroke="var(--color-overall)"
+                      strokeWidth={2.5}
+                      dot={{ r: 3.5 }}
+                      connectNulls
+                    />
                   </LineChart>
                 </ChartContainer>
                 <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1">
@@ -218,8 +290,15 @@ export function OverviewView({
                     ["Attendance", "var(--chart-2)"],
                     ["Teamwork", "var(--chart-3)"],
                   ].map(([label, color]) => (
-                    <li key={label} className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                      <span className="size-2 rounded-full" style={{ backgroundColor: color }} aria-hidden />
+                    <li
+                      key={label}
+                      className="flex items-center gap-1.5 text-xs text-muted-foreground"
+                    >
+                      <span
+                        className="size-2 rounded-full"
+                        style={{ backgroundColor: color }}
+                        aria-hidden
+                      />
                       {label}
                     </li>
                   ))}
@@ -229,12 +308,15 @@ export function OverviewView({
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="h-full">
           <CardHeader>
             <CardTitle>Dimension averages</CardTitle>
-            <CardDescription>Across {reviews.length} recorded check-in{reviews.length === 1 ? "" : "s"}.</CardDescription>
+            <CardDescription>
+              Across {reviews.length} recorded check-in
+              {reviews.length === 1 ? "" : "s"}.
+            </CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="flex flex-col justify-between gap-4 h-full">
             <ScoreDimensionBars
               scores={{
                 outputQuality: detail?.averages.outputQualityAvg ?? null,
@@ -242,21 +324,32 @@ export function OverviewView({
                 teamwork: detail?.averages.teamworkAvg ?? null,
               }}
             />
-            <div className="mt-4 flex items-center justify-between border-t border-border pt-3.5">
-              <span className="text-sm text-muted-foreground">Overall average</span>
-              <span className="font-mono text-lg font-semibold tabular-nums">
-                {fmtScore(detail?.averages.overallAvg ?? null)}
-                <span className="text-sm font-normal text-muted-foreground"> / 5.00</span>
-              </span>
+            <div>
+              <div className="mt-4 flex items-center justify-between border-t border-border pt-3.5">
+                <span className="text-sm text-muted-foreground">
+                  Overall average
+                </span>
+                <span className="font-mono text-lg font-semibold tabular-nums">
+                  {fmtScore(detail?.averages.overallAvg ?? null)}
+                  <span className="text-sm font-normal text-muted-foreground">
+                    {" "}
+                    / 5.00
+                  </span>
+                </span>
+              </div>
+              <Button
+                variant="outline"
+                className="mt-4 w-full"
+                render={<Link href="/employee/growth" />}
+              >
+                Read my Growth Brief
+                <HugeiconsIcon
+                  icon={ArrowRight01Icon}
+                  strokeWidth={2}
+                  data-icon="inline-end"
+                />
+              </Button>
             </div>
-            <Button
-              variant="outline"
-              className="mt-4 w-full"
-              render={<Link href="/employee/growth" />}
-            >
-              Read my Growth Brief
-              <HugeiconsIcon icon={ArrowRight01Icon} strokeWidth={2} data-icon="inline-end" />
-            </Button>
           </CardContent>
         </Card>
       </div>
@@ -267,21 +360,38 @@ export function OverviewView({
           <div className="flex items-center justify-between gap-3">
             <div>
               <CardTitle>Recent check-ins</CardTitle>
-              <CardDescription>Your last three months at a glance.</CardDescription>
+              <CardDescription>
+                Your last three months at a glance.
+              </CardDescription>
             </div>
-            <Button variant="ghost" size="sm" render={<Link href="/employee/timeline" />}>
+            <Button
+              variant="ghost"
+              size="sm"
+              render={<Link href="/employee/timeline" />}
+            >
               View full timeline
-              <HugeiconsIcon icon={ArrowRight01Icon} strokeWidth={2} data-icon="inline-end" />
+              <HugeiconsIcon
+                icon={ArrowRight01Icon}
+                strokeWidth={2}
+                data-icon="inline-end"
+              />
             </Button>
           </div>
         </CardHeader>
         <CardContent>
           <ul className="divide-y divide-border">
             {reviews.slice(0, 3).map((r) => (
-              <li key={r.id} className="flex flex-wrap items-center gap-3 py-3 first:pt-0 last:pb-0">
+              <li
+                key={r.id}
+                className="flex flex-wrap items-center gap-3 py-3 first:pt-0 last:pb-0"
+              >
                 <span className="min-w-0 flex-1 leading-tight">
-                  <span className="block text-sm font-medium">{monthLabel(r.reviewMonth)}</span>
-                  <span className="mt-0.5 line-clamp-1 block text-xs text-muted-foreground">{r.comment}</span>
+                  <span className="block text-sm font-medium">
+                    {monthLabel(r.reviewMonth)}
+                  </span>
+                  <span className="mt-0.5 line-clamp-1 block text-xs text-muted-foreground">
+                    {r.comment}
+                  </span>
                 </span>
                 <ScoreBadge score={r.overallScore} />
               </li>
@@ -293,7 +403,13 @@ export function OverviewView({
   );
 }
 
-function PageHeading({ name, department }: { name: string; department: string }) {
+function PageHeading({
+  name,
+  department,
+}: {
+  name: string;
+  department: string;
+}) {
   return (
     <div>
       <h1 className="font-heading text-2xl font-semibold tracking-tight text-foreground">
