@@ -64,10 +64,27 @@ Internal monthly performance check-in prototype for **Crystal Group** (*Cold Cha
 
 ---
 
-## Demo Credentials
+## Demo Credentials (Seeded Data)
 
-- **Manager:** `priya.sharma@crystalgroup.in` / `crystal2026` (or 1-click on `/login/manager`)
-- **Employees (20 seeded):** e.g. `arjun.mehta@crystalgroup.in` / `crystal2026` (or pick any employee on `/login/employee`)
+All seeded accounts share the demo passcode **`crystal2026`**, or you can sign in with **1-click** on `/login/manager` and `/login/employee`.
+
+### Manager Account (`/login/manager`)
+| Role | Name | Email | Passcode | Department |
+| --- | --- | --- | --- | --- |
+| Operations Manager | Priya Sharma | `priya.sharma@crystalgroup.in` | `crystal2026` | Cold Chain Ops |
+
+### Sample Employee Accounts (`/login/employee`)
+20 employees are seeded across 5 departments (`firstname.lastname@crystalgroup.in` / `crystal2026`). Recommended personas for testing:
+
+| Name | Email | Passcode | Department | Seeded Arc / Test Scenario |
+| --- | --- | --- | --- | --- |
+| Arjun Mehta | `arjun.mehta@crystalgroup.in` | `crystal2026` | Cold Chain Ops | Steady top performer (`4.7–5.0`) |
+| Kavya Nair | `kavya.nair@crystalgroup.in` | `crystal2026` | Cold Chain Ops | Rising trajectory (`3.0 -> 4.3`) |
+| Rohan Kulkarni | `rohan.kulkarni@crystalgroup.in` | `crystal2026` | Cold Chain Ops | Attendance dip flagged in Team Pulse |
+| Imran Khan | `imran.khan@crystalgroup.in` | `crystal2026` | Fleet & Dispatch | Pending `2026-12` review (ready to score as Manager) |
+| Meera Krishnan | `meera.krishnan@crystalgroup.in` | `crystal2026` | Quality & Compliance | Pending `2026-12` review |
+
+> **December 2026 Seed State:** `14` of `20` employees are already reviewed for `2026-12`, and `6` (`Imran Khan`, `Meera Krishnan`, `Tarun Bansal`, `Aditya Sen`, `Shruti Bose`, `Manish Gupta`) are intentionally left **Pending** so evaluators can immediately test scoring and Gemini Review Copilot.
 
 ---
 
