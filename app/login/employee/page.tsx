@@ -16,17 +16,17 @@ export default function EmployeeLoginPage() {
         <HugeiconsIcon icon={ArrowLeft01Icon} strokeWidth={2} className="size-4" />
         All sign-in options
       </Link>
-      <div className="mt-6 max-w-2xl">
+
+      <div className="mt-5 max-w-xl">
         <h1 className="font-heading text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
           Employee Portal
         </h1>
-        <p className="mt-3 text-base leading-relaxed text-muted-foreground">
-          Pick your name to continue as that team member — no password needed for the demo — or
-          sign in with your work email. You will see your monthly scores, manager feedback, and
-          growth brief.
+        <p className="mt-2 text-sm leading-relaxed text-muted-foreground sm:text-base">
+          Select your profile for instant access, or sign in with your work email and passcode.
         </p>
       </div>
-      <div className="mt-8 min-w-0">
+
+      <div className="mt-7 min-w-0">
         <EmployeeLoginPicker />
       </div>
     </div>

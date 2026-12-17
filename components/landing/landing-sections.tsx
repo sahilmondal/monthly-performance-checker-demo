@@ -70,7 +70,11 @@ export function MonthlyRhythmStage() {
   };
 
   return (
-    <section className="border-b border-border/80" aria-label="The monthly performance rhythm">
+    <section
+      id="workflow"
+      className="scroll-mt-24 border-b border-border/80"
+      aria-label="The monthly performance rhythm"
+    >
       <div className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-8 sm:py-24 lg:py-28">
         <ScrollReveal className="max-w-2xl">
           <h2 className="font-heading text-2xl font-semibold tracking-tight text-foreground sm:text-4xl">
@@ -444,7 +448,8 @@ export function WorkspaceBentoShowcase() {
 
   return (
     <section
-      className="border-b border-border/80 bg-muted/15"
+      id="workspaces"
+      className="scroll-mt-24 border-b border-border/80 bg-muted/15"
       aria-label="Workspaces and calibration rubric"
     >
       <div className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-8 sm:py-24 lg:py-28">
@@ -557,7 +562,7 @@ export function WorkspaceBentoShowcase() {
           </ScrollReveal>
 
           {/* Interactive 1–5 Rubric Explorer */}
-          <ScrollReveal delay={0.14} className="lg:col-span-12">
+          <ScrollReveal id="rubric" delay={0.14} className="scroll-mt-24 lg:col-span-12">
             <div className="rounded-2xl border border-border bg-card p-6 sm:p-8">
               <div className="grid gap-6 lg:grid-cols-[1fr_1.15fr] lg:items-center lg:gap-12">
                 <div>
