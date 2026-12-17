@@ -23,9 +23,15 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  SidebarRail,
 } from "@/components/ui/sidebar";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { CrystalLogo } from "@/components/brand/crystal-logo";
 import { CRYSTAL_SPRING } from "@/components/motion/primitives";
 import type { SessionUserLite } from "@/components/shared/api-client";
@@ -90,32 +96,33 @@ export function AppSidebar({
   };
 
   return (
-    <Sidebar variant="sidebar" collapsible="icon" {...props}>
-      <SidebarHeader className="border-b border-sidebar-border px-3 py-3">
-        <SidebarMenu>
+    <Sidebar variant="sidebar" collapsible="icon" expandOnHover {...props}>
+      <SidebarHeader className="h-14 justify-center border-b border-sidebar-border px-3 py-0 group-data-[collapsible=icon]:px-0">
+        <SidebarMenu className="group-data-[collapsible=icon]:items-center">
           <SidebarMenuItem>
             <SidebarMenuButton
               size="lg"
               render={<Link href={isManager ? "/manager" : "/employee"} />}
-              className="hover:bg-transparent"
+              tooltip="Crystal People"
+              className="hover:bg-transparent group-data-[collapsible=icon]:size-10! group-data-[collapsible=icon]:justify-center! group-data-[collapsible=icon]:p-0!"
             >
-              <CrystalLogo />
+              <CrystalLogo compactOnCollapse />
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarHeader>
 
       <SidebarContent>
-        <SidebarGroup>
+        <SidebarGroup className="group-data-[collapsible=icon]:px-2">
           <SidebarGroupLabel>{groupLabel}</SidebarGroupLabel>
-          <SidebarMenu>
+          <SidebarMenu className="gap-1 group-data-[collapsible=icon]:items-center">
             {nav.map((item) => {
               const active =
                 item.href === "/manager" || item.href === "/employee"
                   ? pathname === item.href
                   : pathname.startsWith(item.href);
               return (
-                <SidebarMenuItem key={item.href} className="relative">
+                <SidebarMenuItem key={item.href} className="relative w-full group-data-[collapsible=icon]:w-auto">
                   {active ? (
                     <motion.span
                       layoutId="sidebar-active-rail"
@@ -128,6 +135,7 @@ export function AppSidebar({
                     isActive={active}
                     render={<Link href={item.href} />}
                     tooltip={item.title}
+                    className="group-data-[collapsible=icon]:size-9! group-data-[collapsible=icon]:justify-center! group-data-[collapsible=icon]:p-0! group-data-[collapsible=icon]:data-active:bg-primary/12 group-data-[collapsible=icon]:data-active:text-primary"
                   >
                     <HugeiconsIcon icon={item.icon} strokeWidth={2} />
                     <span>{item.title}</span>
@@ -139,7 +147,7 @@ export function AppSidebar({
         </SidebarGroup>
       </SidebarContent>
 
-      <SidebarFooter className="border-t border-sidebar-border px-3 py-3">
+      <SidebarFooter className="border-t border-sidebar-border px-3 py-3 group-data-[collapsible=icon]:px-2 group-data-[collapsible=icon]:py-3">
         <div className="flex items-center gap-2.5 px-1 group-data-[collapsible=icon]:hidden">
           <Avatar size="lg" className="bg-primary/10">
             <AvatarFallback className="bg-primary/10 font-semibold text-primary">
@@ -176,17 +184,62 @@ export function AppSidebar({
             {signingOut ? "Signing out…" : "Sign out"}
           </Button>
         </div>
-        <div className="hidden group-data-[collapsible=icon]:grid group-data-[collapsible=icon]:place-items-center">
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            onClick={handleSignOut}
-            disabled={signingOut}
-            aria-label="Sign out"
-          >
-            <HugeiconsIcon icon={Logout01Icon} strokeWidth={2} />
-          </Button>
+
+        {/* Slim icon-rail footer */}
+        <div className="hidden group-data-[collapsible=icon]:flex group-data-[collapsible=icon]:flex-col group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:gap-1.5">
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <div className="flex size-9 items-center justify-center rounded-md">
+                  <Avatar size="sm" className="bg-primary/10">
+                    <AvatarFallback className="bg-primary/10 text-[0.7rem] font-semibold text-primary">
+                      {session.avatarInitials}
+                    </AvatarFallback>
+                  </Avatar>
+                </div>
+              }
+            />
+            <TooltipContent side="right">
+              {session.name} · {session.department}
+            </TooltipContent>
+          </Tooltip>
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  className="size-9 text-muted-foreground hover:text-foreground"
+                  render={<Link href={switchHref} />}
+                  aria-label={switchLabel}
+                >
+                  <HugeiconsIcon icon={UserSwitchIcon} strokeWidth={2} />
+                </Button>
+              }
+            />
+            <TooltipContent side="right">{switchLabel}</TooltipContent>
+          </Tooltip>
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  className="size-9 text-muted-foreground hover:text-foreground"
+                  onClick={handleSignOut}
+                  disabled={signingOut}
+                  aria-label="Sign out"
+                >
+                  <HugeiconsIcon icon={Logout01Icon} strokeWidth={2} />
+                </Button>
+              }
+            />
+            <TooltipContent side="right">
+              {signingOut ? "Signing out…" : "Sign out"}
+            </TooltipContent>
+          </Tooltip>
         </div>
+
         <p
           className={cn(
             "px-1 pt-2 text-[0.68rem] leading-snug text-muted-foreground group-data-[collapsible=icon]:hidden",
@@ -197,6 +250,7 @@ export function AppSidebar({
             : `${session.department}`}
         </p>
       </SidebarFooter>
+      <SidebarRail />
     </Sidebar>
   );
 }

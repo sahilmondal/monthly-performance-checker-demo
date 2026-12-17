@@ -18,6 +18,7 @@ export function DashboardShell({
       style={
         {
           "--sidebar-width": "16.5rem",
+          "--sidebar-width-icon": "3.75rem",
         } as React.CSSProperties
       }
     >
