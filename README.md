@@ -1,6 +1,6 @@
 # Crystal People (Lite) — Monthly Performance Check-In Tool
 
-Internal monthly performance check-in prototype for **Crystal Group** (*Cold Chain Solution Company*), built with **Next.js 16**, **Drizzle ORM + Supabase Postgres**, **shadcn/ui (`base-nova`)**, and **Google Gemini (`gemini-flash-lite-latest`)**.
+Internal monthly performance check-in prototype, built with **Next.js 16**, **Drizzle ORM + Supabase Postgres**, **shadcn/ui (`base-nova`)**, and **Google Gemini (`gemini-flash-lite-latest`)**.
 
 ---
 
