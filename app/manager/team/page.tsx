@@ -1,0 +1,33 @@
+import { Suspense } from "react";
+import { TeamDirectory } from "@/components/manager/team-directory";
+import { currentMonth } from "@/components/shared/api-client";
+
+type SearchParams = Promise<Record<string, string | string[] | undefined>>;
+
+function TeamSkeleton() {
+  return (
+    <div className="grid gap-6" aria-label="Loading team directory">
+      <div className="grid gap-2">
+        <div className="h-7 w-52 animate-pulse rounded-md bg-muted" />
+        <div className="h-4 w-80 animate-pulse rounded bg-muted" />
+      </div>
+      <div className="h-96 animate-pulse rounded-xl bg-muted" />
+    </div>
+  );
+}
+
+async function TeamLoader({ searchParams }: { searchParams: SearchParams }) {
+  const sp = await searchParams;
+  const monthParam = Array.isArray(sp.month) ? sp.month[0] : sp.month;
+  const month =
+    monthParam && /^\d{4}-(0[1-9]|1[0-2])$/.test(monthParam) ? monthParam : currentMonth();
+  return <TeamDirectory initialMonth={month} />;
+}
+
+export default function ManagerTeamPage({ searchParams }: { searchParams: SearchParams }) {
+  return (
+    <Suspense fallback={<TeamSkeleton />}>
+      <TeamLoader searchParams={searchParams} />
+    </Suspense>
+  );
+}

@@ -1,57 +1,32 @@
-import { AppSidebar } from "@/components/app-sidebar"
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-} from "@/components/ui/breadcrumb"
-import { Separator } from "@/components/ui/separator"
-import {
-  SidebarInset,
-  SidebarProvider,
-  SidebarTrigger,
-} from "@/components/ui/sidebar"
+import { Suspense } from "react";
+import { redirect } from "next/navigation";
+import { getSession } from "@/lib/auth/session";
 
-export default function Page() {
+function DashboardRedirectSkeleton() {
   return (
-    <SidebarProvider
-      style={
-        {
-          "--sidebar-width": "19rem",
-        } as React.CSSProperties
-      }
+    <div
+      className="grid min-h-svh place-items-center bg-background px-4"
+      aria-label="Opening your dashboard"
     >
-      <AppSidebar />
-      <SidebarInset>
-        <header className="flex h-16 shrink-0 items-center gap-2 px-4">
-          <SidebarTrigger className="-ml-1" />
-          <Separator
-            orientation="vertical"
-            className="mr-2 data-vertical:h-4 data-vertical:self-auto"
-          />
-          <Breadcrumb>
-            <BreadcrumbList>
-              <BreadcrumbItem className="hidden md:block">
-                <BreadcrumbLink href="#">Build Your Application</BreadcrumbLink>
-              </BreadcrumbItem>
-              <BreadcrumbSeparator className="hidden md:block" />
-              <BreadcrumbItem>
-                <BreadcrumbPage>Data Fetching</BreadcrumbPage>
-              </BreadcrumbItem>
-            </BreadcrumbList>
-          </Breadcrumb>
-        </header>
-        <div className="flex flex-1 flex-col gap-4 p-4 pt-0">
-          <div className="grid auto-rows-min gap-4 md:grid-cols-3">
-            <div className="aspect-video rounded-xl bg-muted/50" />
-            <div className="aspect-video rounded-xl bg-muted/50" />
-            <div className="aspect-video rounded-xl bg-muted/50" />
-          </div>
-          <div className="min-h-[100vh] flex-1 rounded-xl bg-muted/50 md:min-h-min" />
-        </div>
-      </SidebarInset>
-    </SidebarProvider>
-  )
+      <div className="grid justify-items-center gap-3">
+        <div className="size-10 animate-pulse rounded-xl bg-muted" />
+        <div className="h-4 w-44 animate-pulse rounded bg-muted" />
+        <p className="text-sm text-muted-foreground">Opening your dashboard…</p>
+      </div>
+    </div>
+  );
+}
+
+async function DashboardRedirect(): Promise<never> {
+  const session = await getSession();
+  if (!session) return redirect("/login");
+  return redirect(session.role === "manager" ? "/manager" : "/employee");
+}
+
+export default function DashboardPage() {
+  return (
+    <Suspense fallback={<DashboardRedirectSkeleton />}>
+      <DashboardRedirect />
+    </Suspense>
+  );
 }
