@@ -38,6 +38,7 @@ import {
 } from "@/components/ui/chart";
 import { BAND_LABELS, ScoreBadge, bandDotClass, scoreBand } from "@/components/shared/score-badge";
 import { EmptyState, InlineError } from "@/components/shared/empty-state";
+import { useIsMobile } from "@/hooks/use-mobile";
 import {
   currentMonth,
   fetchJson,
@@ -139,6 +140,7 @@ function CompactDelta({ delta }: { delta: number | null | undefined }) {
 }
 
 export function TeamInsightsView({ initialMonth }: { initialMonth: string }) {
+  const isMobile = useIsMobile();
   const [month, setMonth] = React.useState(initialMonth || currentMonth());
   const [analytics, setAnalytics] = React.useState<TeamAnalyticsData | null>(null);
   const [loading, setLoading] = React.useState(true);
@@ -332,9 +334,9 @@ export function TeamInsightsView({ initialMonth }: { initialMonth: string }) {
       {/* Quiet hairline summary strip */}
       <section
         aria-label="Insights summary"
-        className="grid grid-cols-2 divide-y divide-border overflow-hidden rounded-xl border border-border bg-card sm:grid-cols-4 sm:divide-x sm:divide-y-0"
+        className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-border bg-border sm:grid-cols-4"
       >
-        <div className="px-4 py-3.5">
+        <div className="bg-card px-4 py-3.5">
           <p className="text-xs text-muted-foreground">Team average</p>
           <p className="mt-1 font-heading text-xl font-semibold tabular-nums text-foreground">
             {loading && !analytics ? "—" : fmtScore(latestPoint?.avgOverall ?? null)}
@@ -360,7 +362,7 @@ export function TeamInsightsView({ initialMonth }: { initialMonth: string }) {
           </p>
         </div>
 
-        <div className="px-4 py-3.5">
+        <div className="bg-card px-4 py-3.5">
           <p className="text-xs text-muted-foreground">Reviews logged</p>
           <p className="mt-1 font-heading text-xl font-semibold tabular-nums text-foreground">
             {loading && !analytics ? "—" : (latestPoint?.reviewCount ?? 0)}
@@ -370,7 +372,7 @@ export function TeamInsightsView({ initialMonth }: { initialMonth: string }) {
           </p>
         </div>
 
-        <div className="px-4 py-3.5">
+        <div className="bg-card px-4 py-3.5">
           <p className="text-xs text-muted-foreground">Top performers</p>
           <p className="mt-1 flex items-center gap-2 font-heading text-xl font-semibold tabular-nums text-foreground">
             <span>{loading && !analytics ? "—" : topCount}</span>
@@ -381,7 +383,7 @@ export function TeamInsightsView({ initialMonth }: { initialMonth: string }) {
           <p className="mt-0.5 text-xs text-muted-foreground">Scoring 4.50 or above</p>
         </div>
 
-        <div className="px-4 py-3.5">
+        <div className="bg-card px-4 py-3.5">
           <p className="text-xs text-muted-foreground">Needs attention</p>
           <p className="mt-1 flex items-center gap-2 font-heading text-xl font-semibold tabular-nums text-foreground">
             <span>{loading && !analytics ? "—" : attentionCount}</span>
@@ -511,8 +513,8 @@ export function TeamInsightsView({ initialMonth }: { initialMonth: string }) {
                       dataKey="department"
                       tickLine={false}
                       axisLine={false}
-                      width={136}
-                      fontSize={11.5}
+                      width={isMobile ? 104 : 136}
+                      fontSize={isMobile ? 10.5 : 11.5}
                     />
                     <ChartTooltip content={<ChartTooltipContent />} />
                     <Bar

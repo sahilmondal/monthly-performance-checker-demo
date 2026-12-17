@@ -7,11 +7,10 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import {
   AlertCircleIcon,
   CheckmarkCircle02Icon,
-  SparklesIcon,
 } from "@hugeicons/core-free-icons";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { ScoreBadge } from "@/components/shared/score-badge";
-import { DeltaPill } from "@/components/shared/delta-pill";
 import { CRYSTAL_EASE, CRYSTAL_SPRING } from "@/components/motion/primitives";
 import { cn } from "@/lib/utils";
 
@@ -31,13 +30,13 @@ const EMPLOYEE_MONTHS = [
 ];
 
 function Sparkline() {
-  const w = 260;
-  const h = 68;
+  const w = 280;
+  const h = 76;
   const min = 3.4;
   const max = 5;
   const pts = EMPLOYEE_MONTHS.map((d, i) => {
-    const x = 10 + (i * (w - 20)) / (EMPLOYEE_MONTHS.length - 1);
-    const y = h - 10 - ((d.overall - min) / (max - min)) * (h - 20);
+    const x = 14 + (i * (w - 28)) / (EMPLOYEE_MONTHS.length - 1);
+    const y = h - 12 - ((d.overall - min) / (max - min)) * (h - 24);
     return [x, y] as const;
   });
   const path = pts
@@ -55,7 +54,7 @@ function Sparkline() {
       >
         <defs>
           <linearGradient id="crystal-spark-fill" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="var(--primary)" stopOpacity="0.16" />
+            <stop offset="0%" stopColor="var(--primary)" stopOpacity="0.18" />
             <stop offset="100%" stopColor="var(--primary)" stopOpacity="0" />
           </linearGradient>
         </defs>
@@ -64,7 +63,7 @@ function Sparkline() {
           fill="url(#crystal-spark-fill)"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ duration: 0.45, delay: 0.15 }}
+          transition={{ duration: 0.45, delay: 0.12 }}
         />
         <motion.path
           d={path}
@@ -82,8 +81,8 @@ function Sparkline() {
             key={EMPLOYEE_MONTHS[i].month}
             cx={x}
             cy={y}
-            r="3.5"
-            fill="var(--background)"
+            r="3.75"
+            fill="var(--card)"
             stroke="var(--primary)"
             strokeWidth="2"
             initial={{ scale: 0, opacity: 0 }}
@@ -92,10 +91,10 @@ function Sparkline() {
           />
         ))}
       </svg>
-      <div className="mt-1 flex justify-between px-1">
+      <div className="mt-2 flex justify-between px-1.5">
         {EMPLOYEE_MONTHS.map((d) => (
           <span key={d.month} className="flex flex-col items-center gap-0.5">
-            <span className="font-mono text-[0.7rem] font-medium tabular-nums text-foreground">
+            <span className="font-mono text-[0.72rem] font-medium tabular-nums text-foreground">
               {d.overall.toFixed(2)}
             </span>
             <span className="text-[0.68rem] text-muted-foreground">{d.month}</span>
@@ -120,9 +119,9 @@ export function HeroInteractivePreview() {
 
   return (
     <div className="crystal-shadow-elevated overflow-hidden rounded-2xl border border-border bg-card">
-      <div className="flex items-center justify-between border-b border-border bg-muted/25 px-4 py-3 sm:px-5">
+      <div className="flex items-center justify-between border-b border-border bg-muted/25 px-5 py-3.5 sm:px-6">
         <div
-          className="relative flex rounded-lg bg-muted/90 p-0.5"
+          className="relative flex rounded-lg bg-muted p-0.5"
           role="tablist"
           aria-label="Preview view"
         >
@@ -136,7 +135,7 @@ export function HeroInteractivePreview() {
                 aria-selected={active}
                 onClick={() => setView(v)}
                 className={cn(
-                  "relative z-10 rounded-md px-3 py-1 text-xs font-medium capitalize transition-colors",
+                  "relative z-10 rounded-md px-3 py-1.5 text-xs font-medium capitalize transition-colors",
                   active
                     ? "text-foreground"
                     : "text-muted-foreground hover:text-foreground",
@@ -154,8 +153,8 @@ export function HeroInteractivePreview() {
             );
           })}
         </div>
-        <span className="rounded-md border border-border bg-background px-2 py-0.5 font-mono text-[0.7rem] tabular-nums text-muted-foreground">
-          Dec 2026
+        <span className="font-mono text-xs tabular-nums text-muted-foreground">
+          December 2026
         </span>
       </div>
 
@@ -167,26 +166,37 @@ export function HeroInteractivePreview() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
             transition={{ duration: 0.2, ease: CRYSTAL_EASE }}
-            className="px-4 py-4 sm:px-5 sm:py-5"
+            className="grid gap-5 p-5 sm:p-6"
           >
-            <div className="flex flex-wrap items-start justify-between gap-2">
-              <div>
-                <p className="font-heading text-base font-semibold">Arjun Mehta</p>
-                <p className="text-xs text-muted-foreground">Cold Chain Ops · CG-001</p>
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <Avatar className="bg-primary/10">
+                  <AvatarFallback className="bg-primary/10 text-xs font-semibold text-primary">
+                    AM
+                  </AvatarFallback>
+                </Avatar>
+                <div>
+                  <p className="font-heading text-base font-semibold text-foreground">
+                    Arjun Mehta
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    Senior Cold Chain Associate
+                  </p>
+                </div>
               </div>
               <ScoreBadge score={overall} showBandLabel />
             </div>
 
-            <div className="mt-4 grid gap-3">
+            <div className="grid gap-3.5 rounded-xl border border-border/80 bg-muted/20 p-3.5 sm:gap-3 sm:p-4">
               {DIMENSIONS.map((dim) => (
                 <div
                   key={dim.key}
-                  className="grid grid-cols-[6.8rem_1fr] items-center gap-3 sm:grid-cols-[8rem_1fr]"
+                  className="grid grid-cols-1 gap-1.5 sm:grid-cols-[7.75rem_1fr] sm:items-center sm:gap-3"
                 >
-                  <span className="text-xs leading-tight text-muted-foreground">
+                  <span className="text-xs font-medium text-muted-foreground">
                     {dim.label}
                   </span>
-                  <div className="flex gap-1" role="radiogroup" aria-label={dim.label}>
+                  <div className="flex gap-1.5" role="radiogroup" aria-label={dim.label}>
                     {[1, 2, 3, 4, 5].map((n) => {
                       const selected = scores[dim.key] === n;
                       return (
@@ -198,7 +208,7 @@ export function HeroInteractivePreview() {
                           aria-label={`${dim.label} ${n} of 5`}
                           onClick={() => setScores((s) => ({ ...s, [dim.key]: n }))}
                           className={cn(
-                            "relative z-10 h-8 flex-1 rounded-md border font-mono text-xs font-semibold tabular-nums transition-colors",
+                            "relative z-10 h-9 flex-1 rounded-md border font-mono text-xs font-semibold tabular-nums transition-colors sm:h-8",
                             selected
                               ? "border-transparent text-white"
                               : "border-border bg-background text-muted-foreground hover:border-foreground/30 hover:text-foreground",
@@ -221,17 +231,9 @@ export function HeroInteractivePreview() {
               ))}
             </div>
 
-            <div className="mt-4 flex items-center justify-between border-t border-border pt-3">
-              <span className="text-xs text-muted-foreground">Live overall</span>
-              <span className="font-mono text-sm font-semibold tabular-nums">
-                {overall.toFixed(2)}{" "}
-                <span className="font-normal text-muted-foreground">/ 5.00</span>
-              </span>
-            </div>
-
-            <p className="mt-3 rounded-lg border border-border/70 bg-muted/45 px-3 py-2.5 text-[0.82rem] leading-relaxed text-foreground/90">
-              “Led the new cryo-sensor calibration across Dock B. Zero excursion alarms
-              this month and mentored two new hires through certification.”
+            <p className="border-l-2 border-primary/35 pl-3.5 text-[0.84rem] leading-relaxed text-foreground/90">
+              “Led the cryo-sensor calibration across Dock B with zero excursion alarms
+              and mentored two new hires through certification.”
             </p>
 
             <AnimatePresence mode="wait" initial={false}>
@@ -242,10 +244,10 @@ export function HeroInteractivePreview() {
                 exit={{ opacity: 0, y: -4 }}
                 transition={{ duration: 0.18, ease: CRYSTAL_EASE }}
                 className={cn(
-                  "mt-3 flex items-start gap-2 rounded-lg border px-3 py-2.5 text-[0.8rem] leading-snug",
+                  "flex items-start gap-2.5 rounded-xl border px-3.5 py-2.5 text-xs leading-relaxed",
                   aligned
-                    ? "border-score-exceptional/30 bg-score-exceptional/10 text-score-exceptional"
-                    : "border-score-watch/35 bg-score-watch/10 text-score-watch",
+                    ? "border-score-exceptional/30 bg-score-exceptional/8 text-score-exceptional"
+                    : "border-score-watch/35 bg-score-watch/8 text-score-watch",
                 )}
                 role="status"
               >
@@ -258,31 +260,22 @@ export function HeroInteractivePreview() {
                   {aligned ? (
                     <>
                       <span className="font-medium text-foreground">
-                        Scores and feedback are aligned.
+                        Scores and feedback align.
                       </span>{" "}
-                      Ready to save this check-in.
+                      Ready to publish check-in.
                     </>
                   ) : (
                     <>
                       <span className="font-medium text-foreground">
-                        Alignment guardrail:
+                        Alignment check:
                       </span>{" "}
-                      {lowDim?.label} is {scores[lowDim!.key]}/5 — mention it in the
-                      written comment so the employee knows why.
+                      {lowDim?.label} is {scores[lowDim!.key]}/5 — mention it in your
+                      written note before saving.
                     </>
                   )}
                 </span>
               </motion.div>
             </AnimatePresence>
-
-            <p className="mt-3 flex items-center gap-1.5 text-[0.72rem] text-muted-foreground">
-              <HugeiconsIcon
-                icon={SparklesIcon}
-                strokeWidth={2}
-                className="size-3.5 text-primary"
-              />
-              Try lowering Attendance to 2 to watch the Gemini alignment guardrail respond.
-            </p>
           </motion.div>
         ) : (
           <motion.div
@@ -291,43 +284,61 @@ export function HeroInteractivePreview() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
             transition={{ duration: 0.2, ease: CRYSTAL_EASE }}
-            className="px-4 py-4 sm:px-5 sm:py-5"
+            className="grid gap-5 p-5 sm:p-6"
           >
-            <div className="flex flex-wrap items-start justify-between gap-2">
-              <div>
-                <p className="font-heading text-base font-semibold">Arjun Mehta</p>
-                <p className="text-xs text-muted-foreground">
-                  Your performance trajectory
-                </p>
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <Avatar className="bg-primary/10">
+                  <AvatarFallback className="bg-primary/10 text-xs font-semibold text-primary">
+                    AM
+                  </AvatarFallback>
+                </Avatar>
+                <div>
+                  <p className="font-heading text-base font-semibold text-foreground">
+                    Arjun Mehta
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    Performance trajectory
+                  </p>
+                </div>
               </div>
               <ScoreBadge score={4.67} showBandLabel />
             </div>
 
-            <div className="mt-4">
-              <Sparkline />
+            <Sparkline />
+
+            <div className="grid grid-cols-3 gap-px overflow-hidden rounded-xl border border-border bg-border">
+              {DIMENSIONS.map((d) => (
+                <div key={d.key} className="bg-muted/20 px-2 py-2.5 text-center sm:px-3">
+                  <p className="flex items-center justify-center gap-1 text-[0.65rem] text-muted-foreground sm:gap-1.5 sm:text-[0.68rem]">
+                    <span
+                      className="size-1.5 shrink-0 rounded-full"
+                      style={{ backgroundColor: d.chartVar }}
+                      aria-hidden
+                    />
+                    <span className="truncate">{d.label}</span>
+                  </p>
+                  <p className="mt-0.5 font-mono text-xs font-semibold tabular-nums text-foreground">
+                    {d.key === "outputQuality" ? "4" : "5"} / 5
+                  </p>
+                </div>
+              ))}
             </div>
 
-            <div className="mt-3 flex flex-wrap items-center gap-2">
-              <DeltaPill delta={0.34} suffix="vs Nov" />
-              <span className="text-xs text-muted-foreground">
-                Output Quality 4 · Attendance 5 · Teamwork 5
-              </span>
-            </div>
-
-            <div className="mt-4 grid gap-1.5 border-t border-border pt-3">
+            <div className="grid gap-1.5 border-t border-border pt-4">
               <p className="text-xs font-medium text-muted-foreground">
-                Latest feedback · Priya Sharma, Dec 2026
+                Latest feedback from Priya Sharma
               </p>
-              <p className="border-l-2 border-primary/35 pl-3 text-[0.82rem] leading-relaxed text-foreground/90">
-                “Led the new cryo-sensor calibration across Dock B. Zero excursion alarms
-                this month and mentored two new hires through certification.”
+              <p className="border-l-2 border-primary/35 pl-3.5 text-[0.84rem] leading-relaxed text-foreground/90">
+                “Led the cryo-sensor calibration across Dock B with zero excursion alarms
+                and mentored two new hires through certification.”
               </p>
             </div>
 
             <Button
               variant="outline"
-              size="sm"
-              className="mt-4 w-full"
+              size="lg"
+              className="w-full"
               render={<Link href="/login/employee" />}
             >
               Open employee timeline

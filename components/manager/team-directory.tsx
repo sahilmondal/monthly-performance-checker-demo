@@ -300,9 +300,9 @@ export function TeamDirectory({ initialMonth }: { initialMonth: string }) {
       {/* Quiet hairline summary strip */}
       <section
         aria-label="Team summary"
-        className="grid grid-cols-2 divide-y divide-border overflow-hidden rounded-xl border border-border bg-card sm:grid-cols-4 sm:divide-x sm:divide-y-0"
+        className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-border bg-border sm:grid-cols-4"
       >
-        <div className="px-4 py-3.5">
+        <div className="bg-card px-4 py-3.5">
           <p className="text-xs text-muted-foreground">Team size</p>
           <p className="mt-1 font-heading text-xl font-semibold tabular-nums text-foreground">
             {loading && !data ? "—" : totalEmployees}
@@ -317,8 +317,8 @@ export function TeamDirectory({ initialMonth }: { initialMonth: string }) {
           onClick={() => setStatus((cur) => (cur === "reviewed" ? "all" : "reviewed"))}
           aria-pressed={status === "reviewed"}
           className={cn(
-            "px-4 py-3.5 text-left transition-colors hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset",
-            status === "reviewed" && "bg-primary/5",
+            "bg-card px-4 py-3.5 text-left transition-colors hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset",
+            status === "reviewed" && "bg-primary/[0.04]",
           )}
         >
           <p className="text-xs text-muted-foreground">Reviewed</p>
@@ -338,8 +338,8 @@ export function TeamDirectory({ initialMonth }: { initialMonth: string }) {
           onClick={() => setStatus((cur) => (cur === "pending" ? "all" : "pending"))}
           aria-pressed={status === "pending"}
           className={cn(
-            "px-4 py-3.5 text-left transition-colors hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset",
-            status === "pending" && "bg-primary/5",
+            "bg-card px-4 py-3.5 text-left transition-colors hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset",
+            status === "pending" && "bg-primary/[0.04]",
           )}
         >
           <p className="text-xs text-muted-foreground">Pending</p>
@@ -358,7 +358,7 @@ export function TeamDirectory({ initialMonth }: { initialMonth: string }) {
           </p>
         </button>
 
-        <div className="px-4 py-3.5">
+        <div className="bg-card px-4 py-3.5">
           <p className="text-xs text-muted-foreground">Team average</p>
           <p className="mt-1 flex items-center gap-2 font-heading text-xl font-semibold tabular-nums text-foreground">
             <span>{loading && !data ? "—" : fmtScore(teamAverage)}</span>
@@ -449,13 +449,13 @@ export function TeamDirectory({ initialMonth }: { initialMonth: string }) {
           ) : null}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5 lg:ml-auto">
-          <div className="relative">
+        <div className="flex w-full flex-col gap-2.5 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center lg:ml-auto">
+          <div className="relative w-full sm:w-auto">
             <select
               value={dept}
               onChange={(e) => setDept(e.target.value)}
               aria-label="Filter by department"
-              className="h-9 appearance-none rounded-lg border border-input bg-background pr-8 pl-3 text-sm outline-none transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+              className="h-9 w-full appearance-none rounded-lg border border-input bg-background pr-8 pl-3 text-sm outline-none transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 sm:w-auto"
             >
               <option value="All">All departments</option>
               {departmentNames.map((d) => (
@@ -472,7 +472,7 @@ export function TeamDirectory({ initialMonth }: { initialMonth: string }) {
           </div>
 
           <div
-            className="inline-flex h-9 items-center rounded-lg border border-border bg-muted/45 p-0.5"
+            className="grid h-9 w-full grid-cols-3 items-center rounded-lg border border-border bg-muted/45 p-0.5 sm:inline-flex sm:w-auto"
             role="group"
             aria-label="Filter by review status"
           >
@@ -491,7 +491,7 @@ export function TeamDirectory({ initialMonth }: { initialMonth: string }) {
                   onClick={() => setStatus(key)}
                   aria-pressed={active}
                   className={cn(
-                    "inline-flex h-7.5 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium transition-colors",
+                    "inline-flex h-7.5 items-center justify-center gap-1.5 rounded-md px-2.5 text-xs font-medium transition-colors",
                     active
                       ? "bg-background text-foreground shadow-xs"
                       : "text-muted-foreground hover:text-foreground",

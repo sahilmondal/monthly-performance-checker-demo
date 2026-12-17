@@ -188,6 +188,7 @@ export function ReviewStudio({
   const [notice, setNotice] = React.useState<string | null>(null);
 
   const rosterItemRefs = React.useRef(new Map<string, HTMLButtonElement>());
+  const composerRef = React.useRef<HTMLElement | null>(null);
 
   const employees = React.useMemo(() => data?.employees ?? [], [data]);
   const selected: EmployeeListItem | null = React.useMemo(
@@ -322,6 +323,11 @@ export function ReviewStudio({
     url.searchParams.set("employeeId", emp.id);
     url.searchParams.set("month", month);
     window.history.replaceState(null, "", url.toString());
+    if (typeof window !== "undefined" && window.innerWidth < 1280) {
+      requestAnimationFrame(() => {
+        composerRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    }
   };
 
   const filtered = React.useMemo(() => {
@@ -501,15 +507,15 @@ export function ReviewStudio({
       {/* Quiet hairline summary strip */}
       <section
         aria-label="Review progress summary"
-        className="grid grid-cols-2 divide-y divide-border overflow-hidden rounded-xl border border-border bg-card sm:grid-cols-4 sm:divide-x sm:divide-y-0"
+        className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-border bg-border sm:grid-cols-4"
       >
         <button
           type="button"
           onClick={() => setStatus((cur) => (cur === "reviewed" ? "all" : "reviewed"))}
           aria-pressed={status === "reviewed"}
           className={cn(
-            "px-4 py-3.5 text-left transition-colors hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset",
-            status === "reviewed" && "bg-primary/5",
+            "bg-card px-4 py-3.5 text-left transition-colors hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset",
+            status === "reviewed" && "bg-primary/[0.04]",
           )}
         >
           <div className="flex items-center justify-between gap-2">
@@ -539,8 +545,8 @@ export function ReviewStudio({
           onClick={() => setStatus((cur) => (cur === "pending" ? "all" : "pending"))}
           aria-pressed={status === "pending"}
           className={cn(
-            "px-4 py-3.5 text-left transition-colors hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset",
-            status === "pending" && "bg-primary/5",
+            "bg-card px-4 py-3.5 text-left transition-colors hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset",
+            status === "pending" && "bg-primary/[0.04]",
           )}
         >
           <p className="text-xs text-muted-foreground">Pending</p>
@@ -559,7 +565,7 @@ export function ReviewStudio({
           </p>
         </button>
 
-        <div className="px-4 py-3.5">
+        <div className="bg-card px-4 py-3.5">
           <p className="text-xs text-muted-foreground">Team average</p>
           <p className="mt-1 font-heading text-xl font-semibold tabular-nums text-foreground">
             {loading && !data ? "—" : fmtScore(teamAvg)}
@@ -585,7 +591,7 @@ export function ReviewStudio({
           </p>
         </div>
 
-        <div className="px-4 py-3.5">
+        <div className="bg-card px-4 py-3.5">
           <p className="text-xs text-muted-foreground">Flagged for follow-up</p>
           <p className="mt-1 font-heading text-xl font-semibold tabular-nums text-foreground">
             {loading && !data ? "—" : flagged}
@@ -677,7 +683,7 @@ export function ReviewStudio({
             </div>
           </div>
 
-          <div className="max-h-[36rem] overflow-y-auto p-2">
+          <div className="max-h-64 overflow-y-auto p-2 xl:max-h-[36rem]">
             {loading ? (
               <div className="grid gap-1.5 p-1" aria-label="Loading roster">
                 {Array.from({ length: 7 }).map((_, i) => (
@@ -748,7 +754,11 @@ export function ReviewStudio({
         </section>
 
         {/* Right composer */}
-        <section aria-label="Review composer" className="min-w-0 rounded-xl border border-border bg-card">
+        <section
+          ref={composerRef}
+          aria-label="Review composer"
+          className="min-w-0 scroll-mt-18 rounded-xl border border-border bg-card"
+        >
           {loading ? (
             <ComposerLoadingSkeleton
               month={month}

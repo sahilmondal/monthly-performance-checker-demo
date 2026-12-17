@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { Moon01Icon, Sun01Icon } from "@hugeicons/core-free-icons";
+import { Moon02Icon, Sun01Icon } from "@hugeicons/core-free-icons";
 import { Button } from "@/components/ui/button";
 import {
   Tooltip,
@@ -67,7 +67,7 @@ export function ThemeToggle() {
           />
         }
       >
-        <HugeiconsIcon icon={dark ? Sun01Icon : Moon01Icon} strokeWidth={2} />
+        <HugeiconsIcon icon={dark ? Sun01Icon : Moon02Icon} strokeWidth={2} />
       </TooltipTrigger>
       <TooltipContent>{dark ? "Light theme" : "Dark theme"}</TooltipContent>
     </Tooltip>

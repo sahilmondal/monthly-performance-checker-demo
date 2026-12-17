@@ -181,9 +181,9 @@ export function FeedbackTimeline({
       {/* Quiet hairline summary strip */}
       <section
         aria-label="Timeline summary"
-        className="grid grid-cols-2 divide-y divide-border overflow-hidden rounded-xl border border-border bg-card sm:grid-cols-4 sm:divide-x sm:divide-y-0"
+        className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-border bg-border sm:grid-cols-4"
       >
-        <div className="px-4 py-3.5">
+        <div className="bg-card px-4 py-3.5">
           <p className="text-xs text-muted-foreground">Recorded check-ins</p>
           <p className="mt-1 font-heading text-xl font-semibold tabular-nums text-foreground">
             {loading ? "—" : reviewsDesc.length}
@@ -197,7 +197,7 @@ export function FeedbackTimeline({
           </p>
         </div>
 
-        <div className="px-4 py-3.5">
+        <div className="bg-card px-4 py-3.5">
           <p className="text-xs text-muted-foreground">Latest score</p>
           <p className="mt-1 font-heading text-xl font-semibold tabular-nums text-foreground">
             {loading ? "—" : fmtScore(latest?.overallScore ?? null)}
@@ -223,7 +223,7 @@ export function FeedbackTimeline({
           </p>
         </div>
 
-        <div className="px-4 py-3.5">
+        <div className="bg-card px-4 py-3.5">
           <p className="text-xs text-muted-foreground">All-time average</p>
           <p className="mt-1 font-heading text-xl font-semibold tabular-nums text-foreground">
             {loading ? "—" : fmtScore(overallAvg)}
@@ -243,7 +243,7 @@ export function FeedbackTimeline({
           </p>
         </div>
 
-        <div className="px-4 py-3.5">
+        <div className="bg-card px-4 py-3.5">
           <p className="text-xs text-muted-foreground">Strongest dimension</p>
           <p className="mt-1 truncate font-heading text-lg font-semibold text-foreground">
             {loading ? "—" : (topDim?.label ?? "—")}
@@ -268,7 +268,7 @@ export function FeedbackTimeline({
       {/* Filter & sort toolbar */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div
-          className="inline-flex flex-wrap items-center rounded-lg border border-border bg-muted/45 p-0.5"
+          className="grid w-full grid-cols-2 items-center rounded-lg border border-border bg-muted/45 p-0.5 sm:inline-flex sm:w-auto"
           role="group"
           aria-label="Highlight a dimension"
         >
@@ -281,7 +281,7 @@ export function FeedbackTimeline({
                 onClick={() => setFilter(f.key)}
                 aria-pressed={active}
                 className={cn(
-                  "inline-flex h-7.5 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium transition-colors",
+                  "inline-flex h-8 items-center justify-center gap-1.5 rounded-md px-2.5 text-xs font-medium transition-colors sm:h-7.5",
                   active
                     ? "bg-background text-foreground shadow-xs"
                     : "text-muted-foreground hover:text-foreground",
@@ -289,25 +289,25 @@ export function FeedbackTimeline({
               >
                 {f.chartVar ? (
                   <span
-                    className="size-2 rounded-full"
+                    className="size-2 shrink-0 rounded-full"
                     style={{ backgroundColor: f.chartVar }}
                     aria-hidden
                   />
                 ) : null}
-                <span>{f.label}</span>
+                <span className="truncate">{f.label}</span>
               </button>
             );
           })}
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-2.5">
           {filter !== "all" ? (
             <span className="text-xs text-muted-foreground">
               Focusing on <span className="font-medium text-foreground">{DIM_META[filter].label}</span>
             </span>
           ) : null}
           <div
-            className="inline-flex items-center rounded-lg border border-border bg-muted/45 p-0.5"
+            className="grid w-full grid-cols-2 items-center rounded-lg border border-border bg-muted/45 p-0.5 sm:inline-flex sm:w-auto"
             role="group"
             aria-label="Sort timeline"
           >
@@ -368,7 +368,7 @@ export function FeedbackTimeline({
                   delay: Math.min(i * 0.04, 0.2),
                   ease: CRYSTAL_EASE,
                 }}
-                className="grid grid-cols-[20px_1fr] gap-3 sm:gap-4"
+                className="grid grid-cols-[14px_1fr] gap-2.5 sm:grid-cols-[20px_1fr] sm:gap-4"
               >
                 {/* Vertical timeline rail */}
                 <div className="relative flex justify-center">
