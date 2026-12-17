@@ -4,9 +4,14 @@ import * as React from "react";
 import Link from "next/link";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
+  ArrowDown01Icon,
+  ArrowUp01Icon,
+  Cancel01Icon,
+  CheckmarkCircle02Icon,
   ChevronDownIcon,
   Loading03Icon,
   Search01Icon,
+  UserAdd01Icon,
 } from "@hugeicons/core-free-icons";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -26,9 +31,9 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-import { ScoreBadge } from "@/components/shared/score-badge";
+import { AddMemberDialog } from "@/components/manager/add-member-dialog";
+import { BAND_LABELS, ScoreBadge, bandDotClass, scoreBand } from "@/components/shared/score-badge";
 import { ScoreDimensionBars } from "@/components/shared/score-dimension-bars";
-import { DeltaPill } from "@/components/shared/delta-pill";
 import { EmptyState, InlineError } from "@/components/shared/empty-state";
 import {
   currentMonth,
@@ -40,6 +45,7 @@ import {
   normalizeEmployeesList,
   type EmployeeDetailData,
   type EmployeeListItem,
+  type EmployeeProfile,
   type EmployeesListData,
 } from "@/components/shared/api-client";
 import { cn } from "@/lib/utils";
@@ -47,11 +53,60 @@ import { cn } from "@/lib/utils";
 type StatusFilter = "all" | "pending" | "reviewed";
 
 function DimCell({ value }: { value: number | null | undefined }) {
+  if (value === null || value === undefined) {
+    return <span className="font-mono text-xs text-muted-foreground/45">—</span>;
+  }
   return (
-    <span className="font-mono text-xs tabular-nums text-foreground">
-      {value === null || value === undefined ? "—" : fmtScore(value, 0)}
+    <span className="font-mono text-xs font-medium tabular-nums text-foreground">
+      {fmtScore(value, 0)}
     </span>
   );
+}
+
+function CompactDelta({ delta }: { delta: number | null | undefined }) {
+  if (delta === null || delta === undefined || !Number.isFinite(delta)) {
+    return <span className="font-mono text-xs text-muted-foreground/45">—</span>;
+  }
+  const rounded = Math.round(delta * 100) / 100;
+  if (rounded === 0) {
+    return <span className="font-mono text-xs tabular-nums text-muted-foreground">0.00</span>;
+  }
+  const up = rounded > 0;
+  return (
+    <span
+      className={cn(
+        "inline-flex items-center justify-end gap-0.5 font-mono text-xs font-medium tabular-nums",
+        up ? "text-score-exceptional" : "text-score-critical",
+      )}
+    >
+      <HugeiconsIcon
+        icon={up ? ArrowUp01Icon : ArrowDown01Icon}
+        strokeWidth={2}
+        className="size-3"
+      />
+      {up ? "+" : ""}
+      {rounded.toFixed(2)}
+    </span>
+  );
+}
+
+function formatJoinedDate(iso?: string): string | null {
+  if (!iso) return null;
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return null;
+  return d.toLocaleDateString("en-IN", { month: "short", year: "numeric" });
+}
+
+function suggestNextCode(employees: EmployeeListItem[]): string {
+  let maxNum = 0;
+  for (const emp of employees) {
+    const match = /^CG-(\d+)$/i.exec(emp.employeeCode.trim());
+    if (match) {
+      const n = Number(match[1]);
+      if (Number.isFinite(n) && n > maxNum) maxNum = n;
+    }
+  }
+  return `CG-${String(maxNum + 1).padStart(3, "0")}`;
 }
 
 export function TeamDirectory({ initialMonth }: { initialMonth: string }) {
@@ -62,6 +117,9 @@ export function TeamDirectory({ initialMonth }: { initialMonth: string }) {
   const [search, setSearch] = React.useState("");
   const [dept, setDept] = React.useState("All");
   const [status, setStatus] = React.useState<StatusFilter>("all");
+
+  const [addOpen, setAddOpen] = React.useState(false);
+  const [addedEmployee, setAddedEmployee] = React.useState<EmployeeProfile | null>(null);
 
   const [detailId, setDetailId] = React.useState<string | null>(null);
   const [detail, setDetail] = React.useState<EmployeeDetailData | null>(null);
@@ -125,53 +183,98 @@ export function TeamDirectory({ initialMonth }: { initialMonth: string }) {
   };
 
   const employees = React.useMemo(() => data?.employees ?? [], [data]);
-  const departments = React.useMemo(() => {
+
+  const departmentNames = React.useMemo(() => {
     const set = new Set<string>();
-    employees.forEach((e) => e.department && set.add(e.department));
-    return ["All", ...Array.from(set)];
+    for (const e of employees) {
+      if (e.department) set.add(e.department);
+    }
+    return Array.from(set).sort((a, b) => a.localeCompare(b));
   }, [employees]);
 
-  const filtered = React.useMemo(() => {
+  const scopedByDeptAndSearch = React.useMemo(() => {
     const q = search.trim().toLowerCase();
     return employees.filter((e) => {
       if (dept !== "All" && e.department !== dept) return false;
-      if (status === "pending" && e.currentReview) return false;
-      if (status === "reviewed" && !e.currentReview) return false;
       if (!q) return true;
       return (
         e.name.toLowerCase().includes(q) ||
+        e.email.toLowerCase().includes(q) ||
         e.department.toLowerCase().includes(q) ||
         e.employeeCode.toLowerCase().includes(q) ||
         e.jobTitle.toLowerCase().includes(q)
       );
     });
-  }, [employees, search, dept, status]);
+  }, [employees, search, dept]);
+
+  const statusCounts = React.useMemo(() => {
+    let pending = 0;
+    let reviewed = 0;
+    for (const e of scopedByDeptAndSearch) {
+      if (e.currentReview) reviewed += 1;
+      else pending += 1;
+    }
+    return { all: scopedByDeptAndSearch.length, pending, reviewed };
+  }, [scopedByDeptAndSearch]);
+
+  const filtered = React.useMemo(() => {
+    if (status === "pending") return scopedByDeptAndSearch.filter((e) => !e.currentReview);
+    if (status === "reviewed") return scopedByDeptAndSearch.filter((e) => Boolean(e.currentReview));
+    return scopedByDeptAndSearch;
+  }, [scopedByDeptAndSearch, status]);
 
   const months = React.useMemo(() => monthOptions(8), []);
   const selectedRow = employees.find((e) => e.id === detailId) ?? null;
+  const nextSuggestedCode = React.useMemo(() => suggestNextCode(employees), [employees]);
+
+  const totalEmployees = data?.summary.totalEmployees ?? employees.length;
+  const reviewedCount = data?.summary.reviewedCount ?? employees.filter((e) => e.currentReview).length;
+  const pendingCount = data?.summary.pendingCount ?? Math.max(0, totalEmployees - reviewedCount);
+  const teamAverage = data?.summary.teamAverage ?? null;
+  const completionPct =
+    totalEmployees > 0 ? Math.round((reviewedCount / totalEmployees) * 100) : 0;
+  const teamBand = scoreBand(teamAverage);
+
+  const hasActiveFilters = Boolean(search.trim()) || dept !== "All" || status !== "all";
+
+  const clearFilters = () => {
+    setSearch("");
+    setDept("All");
+    setStatus("all");
+  };
+
+  const handleEmployeeCreated = (created: EmployeeProfile) => {
+    setAddOpen(false);
+    setAddedEmployee(created);
+    setDept("All");
+    setStatus("all");
+    setSearch("");
+    void load(month);
+  };
+
+  const detailProfile = detail?.employee ?? selectedRow;
+  const joinedLabel = formatJoinedDate(detailProfile?.joinedAt);
 
   return (
     <div className="grid gap-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
+      {/* Page header */}
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="font-heading text-2xl font-semibold tracking-tight text-foreground">
             Team Directory
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            All {data?.summary.totalEmployees ?? employees.length} team members for{" "}
-            {monthLabel(month)} — select a row for full history.
+            Roster, monthly check-in coverage, and performance history for {monthLabel(month)}.
           </p>
         </div>
-        <div className="flex items-center gap-2">
-          <label htmlFor="team-month" className="text-sm text-muted-foreground">
-            Month
-          </label>
+
+        <div className="flex flex-wrap items-center gap-2.5">
           <div className="relative">
             <select
               id="team-month"
               value={month}
               onChange={(e) => changeMonth(e.target.value)}
-              className="h-9 appearance-none rounded-lg border border-input bg-background pr-8 pl-3 text-sm font-medium shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="h-9 appearance-none rounded-lg border border-input bg-background pr-8 pl-3 text-sm font-medium outline-none transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
               aria-label="Directory month"
             >
               {months.map((m) => (
@@ -186,11 +289,142 @@ export function TeamDirectory({ initialMonth }: { initialMonth: string }) {
               className="pointer-events-none absolute top-1/2 right-2.5 size-4 -translate-y-1/2 text-muted-foreground"
             />
           </div>
+
+          <Button size="lg" onClick={() => setAddOpen(true)} className="h-9 px-3.5">
+            <HugeiconsIcon icon={UserAdd01Icon} strokeWidth={2} data-icon="inline-start" />
+            Add member
+          </Button>
         </div>
       </div>
 
+      {/* Quiet hairline summary strip */}
+      <section
+        aria-label="Team summary"
+        className="grid grid-cols-2 divide-y divide-border overflow-hidden rounded-xl border border-border bg-card sm:grid-cols-4 sm:divide-x sm:divide-y-0"
+      >
+        <div className="px-4 py-3.5">
+          <p className="text-xs text-muted-foreground">Team size</p>
+          <p className="mt-1 font-heading text-xl font-semibold tabular-nums text-foreground">
+            {loading && !data ? "—" : totalEmployees}
+          </p>
+          <p className="mt-0.5 text-xs text-muted-foreground">
+            Across {departmentNames.length || 5} departments
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setStatus((cur) => (cur === "reviewed" ? "all" : "reviewed"))}
+          aria-pressed={status === "reviewed"}
+          className={cn(
+            "px-4 py-3.5 text-left transition-colors hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset",
+            status === "reviewed" && "bg-primary/5",
+          )}
+        >
+          <p className="text-xs text-muted-foreground">Reviewed</p>
+          <p className="mt-1 font-heading text-xl font-semibold tabular-nums text-foreground">
+            {loading && !data ? "—" : reviewedCount}
+            <span className="ml-1 text-sm font-normal text-muted-foreground">
+              / {loading && !data ? "—" : totalEmployees}
+            </span>
+          </p>
+          <p className="mt-0.5 font-mono text-xs tabular-nums text-muted-foreground">
+            {loading && !data ? "Loading…" : `${completionPct}% complete`}
+          </p>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setStatus((cur) => (cur === "pending" ? "all" : "pending"))}
+          aria-pressed={status === "pending"}
+          className={cn(
+            "px-4 py-3.5 text-left transition-colors hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset",
+            status === "pending" && "bg-primary/5",
+          )}
+        >
+          <p className="text-xs text-muted-foreground">Pending</p>
+          <p className="mt-1 flex items-center gap-2 font-heading text-xl font-semibold tabular-nums text-foreground">
+            <span>{loading && !data ? "—" : pendingCount}</span>
+            {!loading && pendingCount > 0 ? (
+              <span className="size-2 rounded-full bg-score-watch" aria-hidden />
+            ) : null}
+          </p>
+          <p className="mt-0.5 text-xs text-muted-foreground">
+            {loading && !data
+              ? "Loading…"
+              : pendingCount === 0
+                ? "All check-ins saved"
+                : "Awaiting review"}
+          </p>
+        </button>
+
+        <div className="px-4 py-3.5">
+          <p className="text-xs text-muted-foreground">Team average</p>
+          <p className="mt-1 flex items-center gap-2 font-heading text-xl font-semibold tabular-nums text-foreground">
+            <span>{loading && !data ? "—" : fmtScore(teamAverage)}</span>
+            {teamAverage !== null ? (
+              <span className="text-sm font-normal text-muted-foreground">/ 5</span>
+            ) : null}
+          </p>
+          <p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">
+            {teamBand !== "none" ? (
+              <>
+                <span className={cn("size-1.5 rounded-full", bandDotClass(teamBand))} aria-hidden />
+                <span>{BAND_LABELS[teamBand]}</span>
+              </>
+            ) : (
+              <span>No scores this month</span>
+            )}
+          </p>
+        </div>
+      </section>
+
+      {addedEmployee ? (
+        <div
+          role="status"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-score-exceptional/30 bg-score-exceptional/10 px-4 py-3"
+        >
+          <div className="flex items-center gap-2.5 text-sm text-foreground">
+            <HugeiconsIcon
+              icon={CheckmarkCircle02Icon}
+              strokeWidth={2}
+              className="size-4 shrink-0 text-score-exceptional"
+            />
+            <span>
+              Added <span className="font-medium">{addedEmployee.name}</span>
+              {addedEmployee.employeeCode ? (
+                <span className="ml-1 font-mono text-xs text-muted-foreground">
+                  ({addedEmployee.employeeCode})
+                </span>
+              ) : null}{" "}
+              to {addedEmployee.department}.
+            </span>
+          </div>
+          <div className="flex items-center gap-2">
+            <Button
+              size="sm"
+              variant="outline"
+              render={
+                <Link href={`/manager?employeeId=${addedEmployee.id}&month=${month}`} />
+              }
+            >
+              Score for {monthLabel(month)}
+            </Button>
+            <Button
+              size="icon-sm"
+              variant="ghost"
+              onClick={() => setAddedEmployee(null)}
+              aria-label="Dismiss confirmation"
+            >
+              <HugeiconsIcon icon={Cancel01Icon} strokeWidth={2} />
+            </Button>
+          </div>
+        </div>
+      ) : null}
+
+      {/* Unified toolbar */}
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
-        <div className="relative flex-1 lg:max-w-sm">
+        <div className="relative flex-1 lg:max-w-xs">
           <HugeiconsIcon
             icon={Search01Icon}
             strokeWidth={2}
@@ -201,79 +435,119 @@ export function TeamDirectory({ initialMonth }: { initialMonth: string }) {
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search name, role, or code…"
             aria-label="Search team directory"
-            className="pl-9"
+            className="h-9 bg-background pr-8 pl-9"
           />
-        </div>
-        <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter by department">
-          {departments.map((d) => (
+          {search ? (
             <button
-              key={d}
               type="button"
-              onClick={() => setDept(d)}
-              aria-pressed={dept === d}
-              className={cn(
-                "rounded-full border px-2.5 py-1 text-xs font-medium transition-colors",
-                dept === d
-                  ? "border-primary bg-primary text-primary-foreground"
-                  : "border-border bg-background text-muted-foreground hover:text-foreground",
-              )}
+              onClick={() => setSearch("")}
+              aria-label="Clear search"
+              className="absolute top-1/2 right-2 -translate-y-1/2 rounded p-0.5 text-muted-foreground hover:text-foreground"
             >
-              {d}
+              <HugeiconsIcon icon={Cancel01Icon} strokeWidth={2} className="size-3.5" />
             </button>
-          ))}
+          ) : null}
         </div>
-        <div className="flex gap-1.5 lg:ml-auto" role="group" aria-label="Filter by review status">
-          {(
-            [
-              ["all", "All"],
-              ["pending", "Pending"],
-              ["reviewed", "Reviewed"],
-            ] as Array<[StatusFilter, string]>
-          ).map(([key, label]) => (
-            <button
-              key={key}
-              type="button"
-              onClick={() => setStatus(key)}
-              aria-pressed={status === key}
-              className={cn(
-                "rounded-full border px-2.5 py-1 text-xs font-medium transition-colors",
-                status === key
-                  ? "border-foreground bg-foreground text-background"
-                  : "border-border bg-background text-muted-foreground hover:text-foreground",
-              )}
+
+        <div className="flex flex-wrap items-center gap-2.5 lg:ml-auto">
+          <div className="relative">
+            <select
+              value={dept}
+              onChange={(e) => setDept(e.target.value)}
+              aria-label="Filter by department"
+              className="h-9 appearance-none rounded-lg border border-input bg-background pr-8 pl-3 text-sm outline-none transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
             >
-              {label}
-            </button>
-          ))}
+              <option value="All">All departments</option>
+              {departmentNames.map((d) => (
+                <option key={d} value={d}>
+                  {d}
+                </option>
+              ))}
+            </select>
+            <HugeiconsIcon
+              icon={ChevronDownIcon}
+              strokeWidth={2}
+              className="pointer-events-none absolute top-1/2 right-2.5 size-4 -translate-y-1/2 text-muted-foreground"
+            />
+          </div>
+
+          <div
+            className="inline-flex h-9 items-center rounded-lg border border-border bg-muted/45 p-0.5"
+            role="group"
+            aria-label="Filter by review status"
+          >
+            {(
+              [
+                ["all", "All", statusCounts.all],
+                ["pending", "Pending", statusCounts.pending],
+                ["reviewed", "Reviewed", statusCounts.reviewed],
+              ] as Array<[StatusFilter, string, number]>
+            ).map(([key, label, count]) => {
+              const active = status === key;
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => setStatus(key)}
+                  aria-pressed={active}
+                  className={cn(
+                    "inline-flex h-7.5 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium transition-colors",
+                    active
+                      ? "bg-background text-foreground shadow-xs"
+                      : "text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  <span>{label}</span>
+                  <span className="font-mono text-[0.7rem] tabular-nums text-muted-foreground">
+                    {count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          {hasActiveFilters ? (
+            <Button variant="ghost" size="sm" onClick={clearFilters} className="h-9 text-muted-foreground">
+              Reset
+            </Button>
+          ) : null}
         </div>
       </div>
 
       {loadError ? <InlineError message={`Could not load the directory: ${loadError}`} /> : null}
 
+      {/* Directory table */}
       <div className="overflow-hidden rounded-xl border border-border bg-card">
         {loading ? (
           <div className="grid gap-2 p-4" aria-label="Loading directory">
-            {Array.from({ length: 6 }).map((_, i) => (
-              <div key={i} className="h-12 animate-pulse rounded-lg bg-muted" />
+            {Array.from({ length: 7 }).map((_, i) => (
+              <div key={i} className="h-13 animate-pulse rounded-lg bg-muted" />
             ))}
           </div>
         ) : filtered.length === 0 ? (
-          <div className="p-4">
+          <div className="p-6">
             <EmptyState
-              title="No team members match these filters"
-              description="Try clearing the search or choosing a different department and status."
+              title={
+                employees.length === 0
+                  ? "No team members yet"
+                  : "No team members match these filters"
+              }
+              description={
+                employees.length === 0
+                  ? "Add your first employee to start tracking monthly scores and feedback."
+                  : "Try clearing the search or switching department and review status filters."
+              }
               action={
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => {
-                    setSearch("");
-                    setDept("All");
-                    setStatus("all");
-                  }}
-                >
-                  Clear filters
-                </Button>
+                employees.length === 0 ? (
+                  <Button size="sm" onClick={() => setAddOpen(true)}>
+                    <HugeiconsIcon icon={UserAdd01Icon} strokeWidth={2} data-icon="inline-start" />
+                    Add member
+                  </Button>
+                ) : (
+                  <Button variant="outline" size="sm" onClick={clearFilters}>
+                    Clear filters
+                  </Button>
+                )
               }
             />
           </div>
@@ -281,107 +555,187 @@ export function TeamDirectory({ initialMonth }: { initialMonth: string }) {
           <div className="overflow-x-auto">
             <Table>
               <TableHeader>
-                <TableRow>
-                  <TableHead className="pl-4">Employee</TableHead>
-                  <TableHead className="hidden md:table-cell">Department</TableHead>
-                  <TableHead className="hidden text-right lg:table-cell">Output</TableHead>
-                  <TableHead className="hidden text-right lg:table-cell">Attend.</TableHead>
-                  <TableHead className="hidden text-right lg:table-cell">Teamwork</TableHead>
-                  <TableHead className="text-right">Overall</TableHead>
-                  <TableHead className="hidden text-right sm:table-cell">MoM</TableHead>
-                  <TableHead className="pr-4 text-right">Status</TableHead>
+                <TableRow className="bg-muted/30 hover:bg-muted/30">
+                  <TableHead className="pl-4 text-xs font-medium text-muted-foreground">
+                    Member
+                  </TableHead>
+                  <TableHead className="hidden text-xs font-medium text-muted-foreground sm:table-cell">
+                    ID
+                  </TableHead>
+                  <TableHead className="hidden text-xs font-medium text-muted-foreground md:table-cell">
+                    Department
+                  </TableHead>
+                  <TableHead className="hidden w-18 text-right text-xs font-medium text-muted-foreground lg:table-cell">
+                    Output
+                  </TableHead>
+                  <TableHead className="hidden w-18 text-right text-xs font-medium text-muted-foreground lg:table-cell">
+                    Attend.
+                  </TableHead>
+                  <TableHead className="hidden w-20 text-right text-xs font-medium text-muted-foreground lg:table-cell">
+                    Teamwork
+                  </TableHead>
+                  <TableHead className="text-right text-xs font-medium text-muted-foreground">
+                    Overall
+                  </TableHead>
+                  <TableHead className="hidden w-20 text-right text-xs font-medium text-muted-foreground sm:table-cell">
+                    Change
+                  </TableHead>
+                  <TableHead className="pr-4 text-right text-xs font-medium text-muted-foreground">
+                    Status
+                  </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {filtered.map((emp) => (
-                  <TableRow
-                    key={emp.id}
-                    className="cursor-pointer"
-                    onClick={() => void openDetail(emp)}
-                    tabIndex={0}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter" || e.key === " ") {
-                        e.preventDefault();
-                        void openDetail(emp);
-                      }
-                    }}
-                    aria-label={`View ${emp.name} history`}
-                  >
-                    <TableCell className="pl-4">
-                      <span className="flex items-center gap-2.5">
-                        <Avatar size="sm" className="bg-primary/10">
-                          <AvatarFallback className="bg-primary/10 text-xs font-semibold text-primary">
-                            {emp.avatarInitials}
-                          </AvatarFallback>
-                        </Avatar>
-                        <span className="leading-tight">
-                          <span className="block text-sm font-medium text-foreground">{emp.name}</span>
-                          <span className="block font-mono text-[0.68rem] tabular-nums text-muted-foreground">
-                            {emp.employeeCode} · {emp.jobTitle}
+                {filtered.map((emp) => {
+                  const isReviewed = Boolean(emp.currentReview);
+                  return (
+                    <TableRow
+                      key={emp.id}
+                      className="group cursor-pointer hover:bg-muted/35"
+                      onClick={() => void openDetail(emp)}
+                      tabIndex={0}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          void openDetail(emp);
+                        }
+                      }}
+                      aria-label={`View ${emp.name} history`}
+                    >
+                      <TableCell className="py-3.5 pl-4">
+                        <span className="flex items-center gap-3">
+                          <Avatar className="bg-primary/10">
+                            <AvatarFallback className="bg-primary/10 text-xs font-semibold text-primary">
+                              {emp.avatarInitials}
+                            </AvatarFallback>
+                          </Avatar>
+                          <span className="min-w-0 leading-tight">
+                            <span className="block truncate text-sm font-medium text-foreground">
+                              {emp.name}
+                            </span>
+                            <span className="block truncate text-xs text-muted-foreground">
+                              {emp.jobTitle}
+                            </span>
                           </span>
                         </span>
-                      </span>
-                    </TableCell>
-                    <TableCell className="hidden text-sm text-muted-foreground md:table-cell">
-                      {emp.department}
-                    </TableCell>
-                    <TableCell className="hidden text-right lg:table-cell">
-                      <DimCell value={emp.currentReview?.outputQuality} />
-                    </TableCell>
-                    <TableCell className="hidden text-right lg:table-cell">
-                      <DimCell value={emp.currentReview?.attendance} />
-                    </TableCell>
-                    <TableCell className="hidden text-right lg:table-cell">
-                      <DimCell value={emp.currentReview?.teamwork} />
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <ScoreBadge score={emp.currentReview?.overallScore ?? null} />
-                    </TableCell>
-                    <TableCell className="hidden text-right sm:table-cell">
-                      <DeltaPill delta={emp.delta} suffix={null} />
-                    </TableCell>
-                    <TableCell className="pr-4 text-right">
-                      {emp.currentReview ? (
-                        <span className="inline-flex items-center gap-1 text-xs font-medium text-score-exceptional">
-                          <span className="size-1.5 rounded-full bg-score-exceptional" aria-hidden />
-                          Reviewed
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground">
-                          <span className="size-1.5 rounded-full bg-muted-foreground/40" aria-hidden />
-                          Pending
-                        </span>
-                      )}
-                    </TableCell>
-                  </TableRow>
-                ))}
+                      </TableCell>
+                      <TableCell className="hidden py-3.5 font-mono text-xs tabular-nums text-muted-foreground sm:table-cell">
+                        {emp.employeeCode}
+                      </TableCell>
+                      <TableCell className="hidden py-3.5 text-sm text-muted-foreground md:table-cell">
+                        {emp.department}
+                      </TableCell>
+                      <TableCell className="hidden py-3.5 text-right lg:table-cell">
+                        <DimCell value={emp.currentReview?.outputQuality} />
+                      </TableCell>
+                      <TableCell className="hidden py-3.5 text-right lg:table-cell">
+                        <DimCell value={emp.currentReview?.attendance} />
+                      </TableCell>
+                      <TableCell className="hidden py-3.5 text-right lg:table-cell">
+                        <DimCell value={emp.currentReview?.teamwork} />
+                      </TableCell>
+                      <TableCell className="py-3.5 text-right">
+                        {isReviewed ? (
+                          <ScoreBadge score={emp.currentReview?.overallScore ?? null} />
+                        ) : (
+                          <span className="font-mono text-xs text-muted-foreground/45">—</span>
+                        )}
+                      </TableCell>
+                      <TableCell className="hidden py-3.5 text-right sm:table-cell">
+                        <CompactDelta delta={emp.delta} />
+                      </TableCell>
+                      <TableCell className="py-3.5 pr-4 text-right">
+                        {isReviewed ? (
+                          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-score-exceptional">
+                            <span className="size-1.5 rounded-full bg-score-exceptional" aria-hidden />
+                            Reviewed
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center justify-end gap-2">
+                            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+                              <span className="size-1.5 rounded-full bg-score-watch" aria-hidden />
+                              Pending
+                            </span>
+                            <Link
+                              href={`/manager?employeeId=${emp.id}&month=${month}`}
+                              onClick={(e) => e.stopPropagation()}
+                              className="rounded-md border border-border bg-background px-2 py-0.5 text-xs font-medium text-foreground transition-colors hover:border-primary/40 hover:text-primary"
+                            >
+                              Score
+                            </Link>
+                          </span>
+                        )}
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
               </TableBody>
             </Table>
           </div>
         )}
       </div>
 
-      <p className="font-mono text-xs tabular-nums text-muted-foreground">
-        Showing {filtered.length} of {employees.length} · {monthLabel(month)} · team average{" "}
-        {fmtScore(data?.summary.teamAverage ?? null)} / 5.00
-      </p>
+      <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-muted-foreground">
+        <span className="font-mono tabular-nums">
+          Showing {filtered.length} of {employees.length} team members
+        </span>
+        <span>Select any row to inspect history or open in Review Studio.</span>
+      </div>
 
+      <AddMemberDialog
+        open={addOpen}
+        onOpenChange={setAddOpen}
+        existingDepartments={departmentNames}
+        nextSuggestedCode={nextSuggestedCode}
+        onCreated={handleEmployeeCreated}
+      />
+
+      {/* Employee history drawer */}
       <Sheet open={detailId !== null} onOpenChange={(open) => !open && setDetailId(null)}>
         <SheetContent side="right" className="w-full gap-0 overflow-y-auto p-0 sm:max-w-lg">
-          <SheetHeader className="border-b border-border px-5 py-4">
-            <SheetTitle>{detail?.employee.name ?? selectedRow?.name ?? "Employee"}</SheetTitle>
-            <SheetDescription>
-              {detail?.employee.jobTitle ?? selectedRow?.jobTitle} ·{" "}
-              {detail?.employee.department ?? selectedRow?.department}
-              {detail?.employee.employeeCode ?? selectedRow?.employeeCode
-                ? ` · ${detail?.employee.employeeCode ?? selectedRow?.employeeCode}`
-                : ""}
-            </SheetDescription>
+          <SheetHeader className="border-b border-border px-5 py-4 pr-12">
+            <div className="flex items-start gap-3">
+              <Avatar size="lg" className="bg-primary/10">
+                <AvatarFallback className="bg-primary/10 font-semibold text-primary">
+                  {detailProfile?.avatarInitials ?? "TM"}
+                </AvatarFallback>
+              </Avatar>
+              <div className="min-w-0 flex-1">
+                <SheetTitle className="truncate">
+                  {detailProfile?.name ?? "Employee"}
+                </SheetTitle>
+                <SheetDescription className="mt-0.5">
+                  {detailProfile?.jobTitle}, {detailProfile?.department}
+                </SheetDescription>
+                <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+                  {detailProfile?.employeeCode ? (
+                    <span className="font-mono tabular-nums text-foreground/80">
+                      {detailProfile.employeeCode}
+                    </span>
+                  ) : null}
+                  {detailProfile?.email ? <span className="truncate">{detailProfile.email}</span> : null}
+                  {joinedLabel ? <span>Joined {joinedLabel}</span> : null}
+                </div>
+              </div>
+            </div>
           </SheetHeader>
 
-          <div className="px-5 py-4">
+          <div className="grid gap-5 px-5 py-5">
+            {selectedRow ? (
+              <Button
+                className="w-full"
+                render={
+                  <Link href={`/manager?employeeId=${selectedRow.id}&month=${month}`} />
+                }
+              >
+                {selectedRow.currentReview
+                  ? `Edit ${monthLabel(month)} review`
+                  : `Score ${selectedRow.name.split(" ")[0]} for ${monthLabel(month)}`}
+              </Button>
+            ) : null}
+
             {detailLoading ? (
-              <div className="grid gap-2" aria-label="Loading employee history">
+              <div className="grid gap-2.5" aria-label="Loading employee history">
                 <div className="flex items-center gap-2 text-sm text-muted-foreground">
                   <HugeiconsIcon icon={Loading03Icon} strokeWidth={2} className="animate-spin" />
                   Loading full history…
@@ -394,9 +748,14 @@ export function TeamDirectory({ initialMonth }: { initialMonth: string }) {
               <InlineError message={detailError} />
             ) : detail ? (
               <div className="grid gap-5">
-                <div>
-                  <p className="text-sm font-medium text-foreground">Dimension averages (all recorded months)</p>
-                  <div className="mt-2.5">
+                <div className="rounded-xl border border-border bg-muted/25 p-4">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <p className="text-sm font-medium text-foreground">All-time averages</p>
+                    <p className="font-mono text-xs tabular-nums text-muted-foreground">
+                      Overall {fmtScore(detail.averages.overallAvg)} / 5
+                    </p>
+                  </div>
+                  <div className="mt-3">
                     <ScoreDimensionBars
                       scores={{
                         outputQuality: detail.averages.outputQualityAvg,
@@ -405,9 +764,9 @@ export function TeamDirectory({ initialMonth }: { initialMonth: string }) {
                       }}
                     />
                   </div>
-                  <p className="mt-2 font-mono text-xs tabular-nums text-muted-foreground">
-                    Overall average {fmtScore(detail.averages.overallAvg)} / 5.00 across{" "}
-                    {detail.reviews.length} check-in{detail.reviews.length === 1 ? "" : "s"}
+                  <p className="mt-2.5 text-xs text-muted-foreground">
+                    Based on {detail.reviews.length} recorded check-in
+                    {detail.reviews.length === 1 ? "" : "s"}.
                   </p>
                 </div>
 
@@ -416,40 +775,39 @@ export function TeamDirectory({ initialMonth }: { initialMonth: string }) {
                   {detail.reviews.length === 0 ? (
                     <EmptyState
                       title="No check-ins recorded yet"
-                      description="This employee will appear here once their first monthly review is saved."
+                      description="Once their first monthly review is saved, scores and feedback will appear here."
                     />
                   ) : (
                     detail.reviews.map((r) => (
-                      <article key={r.id} className="rounded-lg border border-border px-4 py-3.5">
+                      <article key={r.id} className="rounded-xl border border-border bg-card px-4 py-3.5">
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <p className="text-sm font-medium">{monthLabel(r.reviewMonth)}</p>
-                          <ScoreBadge score={r.overallScore} />
+                          <p className="text-sm font-medium text-foreground">
+                            {monthLabel(r.reviewMonth)}
+                          </p>
+                          <ScoreBadge score={r.overallScore} showBandLabel />
                         </div>
-                        <div className="mt-2.5">
+                        <div className="mt-3">
                           <ScoreDimensionBars
-                            scores={{ outputQuality: r.outputQuality, attendance: r.attendance, teamwork: r.teamwork }}
+                            scores={{
+                              outputQuality: r.outputQuality,
+                              attendance: r.attendance,
+                              teamwork: r.teamwork,
+                            }}
                             compact
                           />
                         </div>
-                        <p className="mt-2.5 text-sm leading-relaxed text-foreground/85">{r.comment}</p>
+                        <p className="mt-3 text-sm leading-relaxed text-foreground/85">
+                          {r.comment}
+                        </p>
                         {r.managerName ? (
-                          <p className="mt-1.5 text-xs text-muted-foreground">Reviewed by {r.managerName}</p>
+                          <p className="mt-2 text-xs text-muted-foreground">
+                            Reviewed by {r.managerName}
+                          </p>
                         ) : null}
                       </article>
                     ))
                   )}
                 </div>
-
-                {selectedRow ? (
-                  <Button
-                    className="w-full"
-                    render={
-                      <Link href={`/manager?employeeId=${selectedRow.id}&month=${month}`} />
-                    }
-                  >
-                    Score {selectedRow.name.split(" ")[0]} for {monthLabel(month)}
-                  </Button>
-                ) : null}
               </div>
             ) : null}
           </div>
