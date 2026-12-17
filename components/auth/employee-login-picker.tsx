@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { useRouter } from "next/navigation";
 import { motion } from "motion/react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
@@ -39,7 +38,6 @@ function recommendedMeta(user: DemoUser) {
 }
 
 export function EmployeeLoginPicker() {
-  const router = useRouter();
   const [users, setUsers] = React.useState<DemoUser[]>([]);
   const [loading, setLoading] = React.useState(true);
   const [loadError, setLoadError] = React.useState<string | null>(null);
@@ -50,6 +48,13 @@ export function EmployeeLoginPicker() {
   const [email, setEmail] = React.useState("");
   const [passcode, setPasscode] = React.useState("");
   const [formBusy, setFormBusy] = React.useState(false);
+
+  React.useEffect(() => {
+    return () => {
+      setSigningId(null);
+      setFormBusy(false);
+    };
+  }, []);
 
   React.useEffect(() => {
     let cancelled = false;
@@ -109,8 +114,7 @@ export function EmployeeLoginPicker() {
         userId: user.id,
         expectedRole: "employee",
       });
-      router.push(loginRedirect(result, "employee"));
-      router.refresh();
+      window.location.assign(loginRedirect(result, "employee"));
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not sign in as this employee.");
       setSigningId(null);
@@ -128,8 +132,7 @@ export function EmployeeLoginPicker() {
         passcode,
         expectedRole: "employee",
       });
-      router.push(loginRedirect(result, "employee"));
-      router.refresh();
+      window.location.assign(loginRedirect(result, "employee"));
     } catch (e) {
       setError(e instanceof Error ? e.message : "Email or passcode did not match an employee account.");
       setFormBusy(false);

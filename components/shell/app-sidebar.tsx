@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { motion } from "motion/react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
@@ -58,13 +58,18 @@ export function AppSidebar({
   ...props
 }: React.ComponentProps<typeof Sidebar> & { session: SessionUserLite }) {
   const pathname = usePathname() ?? "";
-  const router = useRouter();
   const [signingOut, setSigningOut] = React.useState(false);
   const isManager = session.role === "manager";
   const nav = isManager ? MANAGER_NAV : EMPLOYEE_NAV;
   const groupLabel = isManager ? "Workspace" : "My Performance";
   const switchHref = isManager ? "/login/employee?switch=1" : "/login/manager?switch=1";
   const switchLabel = isManager ? "Switch to employee view" : "Switch to manager view";
+
+  React.useEffect(() => {
+    return () => {
+      setSigningOut(false);
+    };
+  }, []);
 
   const handleSignOut = async () => {
     setSigningOut(true);
@@ -78,8 +83,9 @@ export function AppSidebar({
     } catch {
       // Cookie clearing is best-effort on the client; always leave the shell.
     } finally {
-      router.push("/login");
-      router.refresh();
+      // Full navigation clears Next 16 <Activity> and Router Cache state on sign-out.
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+      window.location.assign("/login");
     }
   };
 

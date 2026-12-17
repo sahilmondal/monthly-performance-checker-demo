@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { io } from "next/cache";
 import { TeamDirectory } from "@/components/manager/team-directory";
 import { currentMonth } from "@/components/shared/api-client";
 
@@ -18,6 +19,7 @@ function TeamSkeleton() {
 
 async function TeamLoader({ searchParams }: { searchParams: SearchParams }) {
   const sp = await searchParams;
+  await io();
   const monthParam = Array.isArray(sp.month) ? sp.month[0] : sp.month;
   const month =
     monthParam && /^\d{4}-(0[1-9]|1[0-2])$/.test(monthParam) ? monthParam : currentMonth();

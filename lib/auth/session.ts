@@ -3,6 +3,7 @@ import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
 
 import { cookies } from "next/headers";
+import { io } from "next/cache";
 
 /**
  * Dummy session for Crystal People (Lite).
@@ -87,6 +88,7 @@ export function verifySessionToken(token: string | undefined | null): SessionUse
 
 export async function getSession(): Promise<SessionUser | null> {
   const store = await cookies();
+  await io();
   return verifySessionToken(store.get(SESSION_COOKIE)?.value);
 }
 

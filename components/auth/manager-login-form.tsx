@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { useRouter } from "next/navigation";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Loading03Icon } from "@hugeicons/core-free-icons";
 import { Button } from "@/components/ui/button";
@@ -21,13 +20,18 @@ import {
 import { cn } from "@/lib/utils";
 
 export function ManagerLoginForm() {
-  const router = useRouter();
   const [manager, setManager] = React.useState<DemoUser | null>(null);
   const [loadingDemo, setLoadingDemo] = React.useState(true);
   const [email, setEmail] = React.useState("priya.sharma@crystalgroup.in");
   const [passcode, setPasscode] = React.useState("");
   const [error, setError] = React.useState<string | null>(null);
   const [busy, setBusy] = React.useState<"demo" | "form" | null>(null);
+
+  React.useEffect(() => {
+    return () => {
+      setBusy(null);
+    };
+  }, []);
 
   React.useEffect(() => {
     let cancelled = false;
@@ -53,8 +57,7 @@ export function ManagerLoginForm() {
   }, []);
 
   const finish = (result: LoginResult | null) => {
-    router.push(loginRedirect(result, "manager"));
-    router.refresh();
+    window.location.assign(loginRedirect(result, "manager"));
   };
 
   const signInDemo = async () => {

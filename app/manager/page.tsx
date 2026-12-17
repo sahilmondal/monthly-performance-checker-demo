@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { io } from "next/cache";
 import { ReviewStudio } from "@/components/manager/review-studio";
 import { currentMonth } from "@/components/shared/api-client";
 
@@ -25,6 +26,7 @@ function PageSkeleton() {
 
 async function StudioLoader({ searchParams }: { searchParams: SearchParams }) {
   const sp = await searchParams;
+  await io();
   const monthParam = Array.isArray(sp.month) ? sp.month[0] : sp.month;
   const employeeParam = Array.isArray(sp.employeeId) ? sp.employeeId[0] : sp.employeeId;
   const month =
