@@ -67,7 +67,8 @@ export function AiCopilotPanel({
   const [draft, setDraft] = React.useState<ReviewAssistDraft | null>(null);
   const [preDraftComment, setPreDraftComment] = React.useState<string | null>(null);
   const [align, setAlign] = React.useState<ReviewAssistAlign | null>(null);
-  const [error, setError] = React.useState<string | null>(null);
+  const [draftError, setDraftError] = React.useState<string | null>(null);
+  const [alignError, setAlignError] = React.useState<string | null>(null);
 
   // Reset AI results when the employee or month changes (render-time adjustment).
   const [resetKey, setResetKey] = React.useState(`${employeeId}|${reviewMonth}`);
@@ -76,18 +77,19 @@ export function AiCopilotPanel({
     setResetKey(currentKey);
     setDraft(null);
     setAlign(null);
-    setError(null);
+    setDraftError(null);
+    setAlignError(null);
     setPreDraftComment(null);
     setDrafterOpen(false);
   }
 
   const draftWithGemini = async () => {
     if (roughNotes.trim().length < 5) {
-      setError("Add a few shorthand notes first so Gemini can draft specific feedback.");
+      setDraftError("Add a few shorthand notes first so AI can draft specific feedback.");
       return;
     }
     setDrafting(true);
-    setError(null);
+    setDraftError(null);
     try {
       const data = await postJson<ReviewAssistDraft>("/api/ai/review-assist", {
         action: "draft",
@@ -105,17 +107,18 @@ export function AiCopilotPanel({
         source: data.source === "fallback" ? "fallback" : "gemini",
       };
       if (!result.suggestedComment.trim()) {
-        throw new Error("Gemini returned an empty draft. Try with more specific notes.");
+        throw new Error("AI returned an empty draft. Try with more specific notes.");
       }
       setPreDraftComment(comment);
       setDraft(result);
+      setAlignError(null);
       onCommentChange(result.suggestedComment);
       onDraftUsed?.();
     } catch (e) {
-      setError(
+      setDraftError(
         e instanceof Error
           ? e.message
-          : "Gemini could not draft feedback right now. Write the note directly below.",
+          : "AI could not draft feedback right now. Write the note directly below.",
       );
     } finally {
       setDrafting(false);
@@ -124,17 +127,18 @@ export function AiCopilotPanel({
 
   const checkAlignment = async () => {
     if (comment.trim().length < 10) {
+      setAlignError(null);
       setAlign({
         aligned: false,
         confidence: "low",
-        warning: "Write at least a sentence of feedback first so alignment can be checked.",
+        warning: "Write at least a sentence of feedback first so AI can check alignment.",
         suggestedAddition: null,
         source: "fallback",
       });
       return;
     }
     setChecking(true);
-    setError(null);
+    setAlignError(null);
     try {
       const data = await postJson<ReviewAssistAlign>("/api/ai/review-assist", {
         action: "align_check",
@@ -153,10 +157,10 @@ export function AiCopilotPanel({
         source: data.source === "fallback" ? "fallback" : "gemini",
       });
     } catch (e) {
-      setError(
+      setAlignError(
         e instanceof Error
           ? e.message
-          : "Alignment check failed. Review the scores and note manually before saving.",
+          : "AI alignment check failed. Review the scores and note manually before saving.",
       );
     } finally {
       setChecking(false);
@@ -202,7 +206,7 @@ export function AiCopilotPanel({
             className="h-7 gap-1.5 px-2.5 text-xs"
           >
             <HugeiconsIcon icon={SparklesIcon} strokeWidth={2} className="size-3.5 text-primary" />
-            {drafterOpen ? "Hide AI drafter" : "Draft from notes"}
+            {drafterOpen ? "Hide AI drafter" : "Draft using AI"}
           </Button>
         </div>
       </div>
@@ -220,12 +224,24 @@ export function AiCopilotPanel({
           <Textarea
             id="rough-notes"
             value={roughNotes}
-            onChange={(e) => onRoughNotesChange(e.target.value)}
+            onChange={(e) => {
+              onRoughNotesChange(e.target.value);
+              if (draftError) setDraftError(null);
+            }}
             disabled={disabled || drafting}
             rows={2}
+            aria-invalid={Boolean(draftError)}
             placeholder="e.g. late to 2 morning dispatches, strong cold-room calibration, helped Deepak with route handover…"
             className="resize-y bg-background text-sm"
           />
+          {draftError ? (
+            <p
+              role="alert"
+              className="rounded-lg border border-score-critical/30 bg-score-critical/10 px-3 py-2 text-xs text-score-critical"
+            >
+              {draftError}
+            </p>
+          ) : null}
           <div className="flex items-center justify-end gap-2">
             <Button
               type="button"
@@ -238,7 +254,7 @@ export function AiCopilotPanel({
               ) : (
                 <HugeiconsIcon icon={SparklesIcon} strokeWidth={2} />
               )}
-              {drafting ? "Drafting…" : "Generate feedback draft"}
+              {drafting ? "Drafting with AI…" : "Generate AI draft"}
             </Button>
           </div>
         </div>
@@ -284,7 +300,10 @@ export function AiCopilotPanel({
         <Textarea
           id="review-comment"
           value={comment}
-          onChange={(e) => onCommentChange(e.target.value)}
+          onChange={(e) => {
+            onCommentChange(e.target.value);
+            if (alignError) setAlignError(null);
+          }}
           disabled={disabled}
           rows={5}
           maxLength={2000}
@@ -298,28 +317,28 @@ export function AiCopilotPanel({
           </p>
           <Button
             type="button"
-            variant="ghost"
+            variant="outline"
             size="sm"
             onClick={checkAlignment}
             disabled={disabled || checking || drafting}
-            className="h-7 gap-1.5 px-2.5 text-xs text-muted-foreground hover:text-foreground"
+            className="h-7 gap-1.5 px-2.5 text-xs"
           >
             {checking ? (
               <HugeiconsIcon icon={Loading03Icon} strokeWidth={2} className="size-3.5 animate-spin" />
             ) : (
-              <HugeiconsIcon icon={CheckmarkCircle02Icon} strokeWidth={2} className="size-3.5" />
+              <HugeiconsIcon icon={SparklesIcon} strokeWidth={2} className="size-3.5 text-primary" />
             )}
-            Check alignment
+            {checking ? "Checking with AI…" : "Check alignment with AI"}
           </Button>
         </div>
       </div>
 
-      {error ? (
+      {alignError ? (
         <p
           role="alert"
           className="rounded-lg border border-score-critical/30 bg-score-critical/10 px-3.5 py-2.5 text-sm text-score-critical"
         >
-          {error}
+          {alignError}
         </p>
       ) : null}
 
