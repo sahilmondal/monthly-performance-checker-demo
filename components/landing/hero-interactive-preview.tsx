@@ -187,11 +187,11 @@ export function HeroInteractivePreview() {
               <ScoreBadge score={overall} showBandLabel />
             </div>
 
-            <div className="grid gap-3 rounded-xl border border-border/80 bg-muted/20 p-4">
+            <div className="grid gap-3.5 rounded-xl border border-border/80 bg-muted/20 p-3.5 sm:gap-3 sm:p-4">
               {DIMENSIONS.map((dim) => (
                 <div
                   key={dim.key}
-                  className="grid grid-cols-[6.75rem_1fr] items-center gap-3 sm:grid-cols-[7.75rem_1fr]"
+                  className="grid grid-cols-1 gap-1.5 sm:grid-cols-[7.75rem_1fr] sm:items-center sm:gap-3"
                 >
                   <span className="text-xs font-medium text-muted-foreground">
                     {dim.label}
@@ -208,7 +208,7 @@ export function HeroInteractivePreview() {
                           aria-label={`${dim.label} ${n} of 5`}
                           onClick={() => setScores((s) => ({ ...s, [dim.key]: n }))}
                           className={cn(
-                            "relative z-10 h-8 flex-1 rounded-md border font-mono text-xs font-semibold tabular-nums transition-colors",
+                            "relative z-10 h-9 flex-1 rounded-md border font-mono text-xs font-semibold tabular-nums transition-colors sm:h-8",
                             selected
                               ? "border-transparent text-white"
                               : "border-border bg-background text-muted-foreground hover:border-foreground/30 hover:text-foreground",
@@ -307,12 +307,12 @@ export function HeroInteractivePreview() {
 
             <Sparkline />
 
-            <div className="grid grid-cols-3 divide-x divide-border rounded-xl border border-border bg-muted/20">
+            <div className="grid grid-cols-3 gap-px overflow-hidden rounded-xl border border-border bg-border">
               {DIMENSIONS.map((d) => (
-                <div key={d.key} className="px-3 py-2.5 text-center">
-                  <p className="flex items-center justify-center gap-1.5 text-[0.68rem] text-muted-foreground">
+                <div key={d.key} className="bg-muted/20 px-2 py-2.5 text-center sm:px-3">
+                  <p className="flex items-center justify-center gap-1 text-[0.65rem] text-muted-foreground sm:gap-1.5 sm:text-[0.68rem]">
                     <span
-                      className="size-1.5 rounded-full"
+                      className="size-1.5 shrink-0 rounded-full"
                       style={{ backgroundColor: d.chartVar }}
                       aria-hidden
                     />

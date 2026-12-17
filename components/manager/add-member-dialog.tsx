@@ -164,7 +164,7 @@ export function AddMemberDialog({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="gap-0 overflow-hidden p-0 sm:max-w-lg">
+      <DialogContent className="max-h-[90dvh] gap-0 overflow-y-auto p-0 sm:max-w-lg">
         <DialogHeader className="border-b border-border px-5 py-4">
           <div className="flex items-center gap-3 pr-6">
             <Avatar className="bg-primary/10">

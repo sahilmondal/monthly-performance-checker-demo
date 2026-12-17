@@ -129,7 +129,7 @@ export function ManagerLoginForm() {
                 {manager.jobTitle} · {manager.department}
               </p>
             </div>
-            <Button onClick={signInDemo} disabled={busy !== null}>
+            <Button onClick={signInDemo} disabled={busy !== null} className="w-full sm:w-auto">
               {busy === "demo" ? (
                 <HugeiconsIcon icon={Loading03Icon} strokeWidth={2} className="animate-spin" />
               ) : null}

@@ -189,3 +189,28 @@
     0 1px 2px color-mix(in oklch, var(--foreground) 5%, transparent),
     0 18px 42px -22px color-mix(in oklch, var(--foreground) 18%, transparent);
 }
+
+@keyframes crystal-marquee {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.crystal-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: crystal-marquee 34s linear infinite;
+}
+
+.crystal-marquee-track:hover {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .crystal-marquee-track {
+    animation: none;
+  }
+}
