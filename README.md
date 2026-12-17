@@ -43,9 +43,9 @@ Internal monthly performance check-in prototype for **Crystal Group** (*Cold Cha
    SESSION_SECRET=your_random_session_secret
    ```
 
-3. **Push schema & seed the 20-employee dataset:**
+3. **Apply migrations & seed the 20-employee dataset:**
    ```bash
-   bun run db:push
+   bun run db:migrate
    bun run db:seed
    ```
 
@@ -54,6 +54,13 @@ Internal monthly performance check-in prototype for **Crystal Group** (*Cold Cha
    bun run dev
    ```
    Open [http://localhost:3000](http://localhost:3000).
+
+---
+
+## Vercel Deployment & Self-Hosting
+
+- **Vercel:** Includes [`vercel.json`](./vercel.json) (`bun install` + `bun run build`) and `postinstall` (`next typegen`). Set `DATABASE_URL` (Supabase Transaction Pooler port `6543`), `GEMINI_API_KEY`, and `SESSION_SECRET` in Vercel Environment Variables.
+- **Full Guide:** See [`docs/SELF_HOSTING.md`](./docs/SELF_HOSTING.md) for Vercel, Docker/VPS self-hosting, and troubleshooting.
 
 ---
 
