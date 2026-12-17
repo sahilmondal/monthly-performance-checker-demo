@@ -8,10 +8,18 @@ type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 function TeamSkeleton() {
   return (
     <div className="grid gap-6" aria-label="Loading team directory">
-      <div className="grid gap-2">
-        <div className="h-7 w-52 animate-pulse rounded-md bg-muted" />
-        <div className="h-4 w-80 animate-pulse rounded bg-muted" />
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="grid gap-2">
+          <div className="h-7 w-48 animate-pulse rounded-md bg-muted" />
+          <div className="h-4 w-80 animate-pulse rounded bg-muted" />
+        </div>
+        <div className="flex gap-2.5">
+          <div className="h-9 w-36 animate-pulse rounded-lg bg-muted" />
+          <div className="h-9 w-32 animate-pulse rounded-lg bg-muted" />
+        </div>
       </div>
+      <div className="h-24 animate-pulse rounded-xl bg-muted" />
+      <div className="h-9 animate-pulse rounded-lg bg-muted" />
       <div className="h-96 animate-pulse rounded-xl bg-muted" />
     </div>
   );

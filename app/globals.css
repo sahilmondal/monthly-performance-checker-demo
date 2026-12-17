@@ -148,6 +148,18 @@
     @apply font-sans;
     scroll-behavior: smooth;
   }
+  a[href],
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  select:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+  button:disabled,
+  select:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
   ::selection {
     background: color-mix(in oklch, var(--primary) 18%, transparent);
   }

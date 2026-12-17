@@ -30,19 +30,26 @@ export function CrystalMark({ className }: { className?: string }) {
 export function CrystalLogo({
   className,
   showTagline = false,
+  compactOnCollapse = false,
 }: {
   className?: string;
   showTagline?: boolean;
+  compactOnCollapse?: boolean;
 }) {
   return (
     <span className={cn("inline-flex items-center gap-2.5", className)}>
       <CrystalMark />
-      <span className="flex min-w-0 flex-col leading-none">
-        <span className="font-heading text-[1.05rem] font-bold tracking-tight text-foreground">
+      <span
+        className={cn(
+          "flex min-w-0 flex-col leading-none",
+          compactOnCollapse && "group-data-[collapsible=icon]:hidden",
+        )}
+      >
+        <span className="truncate font-heading text-[1.05rem] font-bold tracking-tight text-foreground">
           Crystal People
         </span>
         {showTagline ? (
-          <span className="mt-1 text-[0.68rem] font-medium text-muted-foreground">
+          <span className="mt-1 truncate text-[0.68rem] font-medium text-muted-foreground">
             Crystal Group · Cold Chain Operations
           </span>
         ) : null}

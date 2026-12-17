@@ -6,11 +6,16 @@ import { FeedbackTimeline } from "@/components/employee/feedback-timeline";
 function TimelineSkeleton() {
   return (
     <div className="grid gap-6" aria-label="Loading your timeline">
-      <div className="grid gap-2">
-        <div className="h-7 w-56 animate-pulse rounded-md bg-muted" />
-        <div className="h-4 w-80 animate-pulse rounded bg-muted" />
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="grid gap-2">
+          <div className="h-7 w-48 animate-pulse rounded-md bg-muted" />
+          <div className="h-4 w-72 animate-pulse rounded bg-muted" />
+        </div>
+        <div className="h-9 w-36 animate-pulse rounded-lg bg-muted" />
       </div>
-      <div className="grid gap-4 pl-6">
+      <div className="h-22 animate-pulse rounded-xl bg-muted" />
+      <div className="h-9 animate-pulse rounded-lg bg-muted" />
+      <div className="grid gap-4">
         {Array.from({ length: 3 }).map((_, i) => (
           <div key={i} className="h-44 animate-pulse rounded-xl bg-muted" />
         ))}

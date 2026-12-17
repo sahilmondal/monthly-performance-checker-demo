@@ -42,6 +42,7 @@ export type EmployeeListItem = {
   department: string;
   jobTitle: string;
   avatarInitials: string;
+  joinedAt?: string;
   currentReview: ReviewDTO | null;
   previousOverallScore: number | null;
   delta: number | null;
@@ -67,6 +68,7 @@ export type EmployeeProfile = {
   jobTitle: string;
   avatarInitials: string;
   role?: string;
+  joinedAt?: string;
 };
 
 export type EmployeeDetailData = {
@@ -275,6 +277,7 @@ export function normalizeEmployeesList(data: unknown): EmployeesListData {
       department: String(pick(e, "department") ?? ""),
       jobTitle: String(pick(e, "jobTitle", "job_title", "title") ?? ""),
       avatarInitials: String(pick(e, "avatarInitials", "initials") ?? initials(String(pick(e, "name") ?? ""))),
+      joinedAt: pick(e, "joinedAt", "joined_at") ? String(pick(e, "joinedAt", "joined_at")) : undefined,
       currentReview: review && review.id === "" && overall === null ? null : review,
       previousOverallScore: prev,
       delta: deltaRaw ?? (prev !== null && overall !== null ? overall - prev : null),
@@ -315,6 +318,7 @@ export function normalizeEmployeeDetail(data: unknown): EmployeeDetailData {
       jobTitle: String(pick(empRaw, "jobTitle", "job_title", "title") ?? ""),
       avatarInitials: String(pick(empRaw, "avatarInitials", "initials") ?? initials(String(pick(empRaw, "name") ?? ""))),
       role: pick(empRaw, "role") ? String(pick(empRaw, "role")) : undefined,
+      joinedAt: pick(empRaw, "joinedAt", "joined_at") ? String(pick(empRaw, "joinedAt", "joined_at")) : undefined,
     },
     reviews,
     averages: {

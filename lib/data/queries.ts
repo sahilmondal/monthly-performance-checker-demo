@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, count, desc, eq, inArray, lt, max } from "drizzle-orm";
+import { and, count, desc, eq, ilike, inArray, lt, max } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 
 import { db } from "@/db";
@@ -217,6 +217,57 @@ export async function getUserByEmail(email: string): Promise<User | null> {
     .where(eq(users.email, email.toLowerCase()))
     .limit(1);
   return rows[0] ?? null;
+}
+
+export async function getUserByEmployeeCode(code: string): Promise<User | null> {
+  const rows = await db
+    .select()
+    .from(users)
+    .where(ilike(users.employeeCode, code.trim()))
+    .limit(1);
+  return rows[0] ?? null;
+}
+
+export async function getNextEmployeeCode(): Promise<string> {
+  const rows = await db.select({ code: users.employeeCode }).from(users);
+  let maxNum = 0;
+  for (const row of rows) {
+    const match = /^CG-(\d+)$/i.exec(row.code.trim());
+    if (match) {
+      const n = Number(match[1]);
+      if (Number.isFinite(n) && n > maxNum) maxNum = n;
+    }
+  }
+  return `CG-${String(maxNum + 1).padStart(3, "0")}`;
+}
+
+export async function insertEmployee(input: {
+  employeeCode: string;
+  name: string;
+  email: string;
+  department: string;
+  jobTitle: string;
+  managerId: string;
+  avatarInitials: string;
+  demoPasscode: string;
+  joinedAt?: Date;
+}): Promise<User> {
+  const [created] = await db
+    .insert(users)
+    .values({
+      employeeCode: input.employeeCode,
+      name: input.name,
+      email: input.email.toLowerCase(),
+      role: "employee",
+      department: input.department,
+      jobTitle: input.jobTitle,
+      managerId: input.managerId,
+      avatarInitials: input.avatarInitials,
+      demoPasscode: input.demoPasscode,
+      ...(input.joinedAt ? { joinedAt: input.joinedAt } : {}),
+    })
+    .returning();
+  return created;
 }
 
 export async function listAllUsers(): Promise<User[]> {
