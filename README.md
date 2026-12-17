@@ -1,36 +1,71 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Crystal People (Lite) — Monthly Performance Check-In Tool
 
-## Getting Started
+Internal monthly performance check-in prototype for **Crystal Group** (*Cold Chain Solution Company*), built with **Next.js 16**, **Drizzle ORM + Supabase Postgres**, **shadcn/ui (`base-nova`)**, and **Google Gemini (`gemini-flash-lite-latest`)**.
 
-First, run the development server:
+---
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Key Features
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- **Landing Page (`/`):** Editorial overview with an interactive Manager / Employee check-in preview.
+- **Separate Role-Based Auth Screens (`/login`, `/login/manager`, `/login/employee`):** Dummy HMAC-cookie session auth with 1-click demo personas (1 Manager + 20 Employees) and credential login (`crystal2026`).
+- **Manager Workspace (`/manager`, `/manager/team`, `/manager/insights`):**
+  - Split **Review Studio** with 20-employee roster, completion tracking (`14 / 20 Reviewed`), `1–5` segmented scoring for **Output Quality**, **Attendance**, and **Teamwork**, and idempotent monthly upserts.
+  - **Gemini Review Copilot & Alignment Guardrail:** Draft constructive feedback from shorthand notes and catch score-vs-comment mismatches before saving.
+  - **Team Directory & Insights:** Filterable 20-employee matrix, slide-over history drawer, Recharts dimension trends, and cached **Gemini Team Pulse Brief**.
+- **Employee Workspace (`/employee`, `/employee/timeline`, `/employee/growth`):**
+  - Personal overview with latest check-in summary and Recharts multi-month trajectory.
+  - Clean vertical **Monthly Feedback Timeline** with dimension meters and manager comments.
+  - **Gemini Personal Growth Brief** with consistent strengths and 3 concrete 30-day micro-goals.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+---
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Tech Stack
 
-## Learn More
+- **Framework:** Next.js `16.5.3` (`cacheComponents: true`, `partialPrefetching: true`, `proxy.ts`)
+- **UI:** Tailwind CSS v4, `shadcn/ui` (`@base-ui/react`), `@hugeicons/react`, `recharts`
+- **Database & ORM:** Supabase Postgres + Drizzle ORM (`drizzle-orm`, `postgres`, `drizzle-kit`)
+- **AI:** `@google/genai` (`gemini-flash-lite-latest`) with Zod structured outputs & Postgres caching (`ai_insights`)
 
-To learn more about Next.js, take a look at the following resources:
+---
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Local Setup
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+1. **Install dependencies:**
+   ```bash
+   bun install
+   ```
 
-## Deploy on Vercel
+2. **Configure environment variables (`.env`):**
+   Copy `.env.example` to `.env` and set:
+   ```env
+   DATABASE_URL=postgresql://postgres.[project-ref]:[password]@aws-0-[region].pooler.supabase.com:6543/postgres
+   GEMINI_API_KEY=your_gemini_api_key_here
+   SESSION_SECRET=your_random_session_secret
+   ```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+3. **Push schema & seed the 20-employee dataset:**
+   ```bash
+   bun run db:push
+   bun run db:seed
+   ```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+4. **Run the development server:**
+   ```bash
+   bun run dev
+   ```
+   Open [http://localhost:3000](http://localhost:3000).
+
+---
+
+## Demo Credentials
+
+- **Manager:** `priya.sharma@crystalgroup.in` / `crystal2026` (or 1-click on `/login/manager`)
+- **Employees (20 seeded):** e.g. `arjun.mehta@crystalgroup.in` / `crystal2026` (or pick any employee on `/login/employee`)
+
+---
+
+## Documentation
+
+- Architecture & Agent Plans: [`docs/plans/README.md`](./docs/plans/README.md)
+- One-Page Technical Document: [`docs/submission/one-page-technical-doc.md`](./docs/submission/one-page-technical-doc.md)
+- AI Reflection Note: [`docs/submission/ai-reflection-note.md`](./docs/submission/ai-reflection-note.md)
