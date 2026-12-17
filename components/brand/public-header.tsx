@@ -54,7 +54,7 @@ export function PublicHeader() {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className="rounded-lg px-3 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground"
+                  className="rounded-lg px-3 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-primary/8 hover:text-primary"
                 >
                   {item.label}
                 </Link>
@@ -69,28 +69,24 @@ export function PublicHeader() {
               aria-label="Portals"
             >
               <Button
-                variant="ghost"
-                size="sm"
-                className={cn(
-                  "text-muted-foreground hover:text-foreground",
-                  pathname.startsWith("/login/manager") &&
-                    "bg-muted text-foreground",
-                )}
-                render={<Link href="/login/manager" />}
-              >
-                Manager Portal
-              </Button>
-              <Button
                 variant="outline"
                 size="sm"
                 className={cn(
-                  "bg-background/60",
+                  "border-primary/35 bg-primary/[0.06] text-primary hover:border-primary/50 hover:bg-primary/12 hover:text-primary",
                   pathname.startsWith("/login/employee") &&
-                    "border-primary/40 bg-primary/10 text-primary",
+                    "border-primary/60 bg-primary/14",
                 )}
                 render={<Link href="/login/employee" />}
               >
                 Employee Portal
+              </Button>
+              <Button
+                variant="default"
+                size="sm"
+                className="shadow-xs"
+                render={<Link href="/login/manager" />}
+              >
+                Manager Portal
               </Button>
             </nav>
 
@@ -168,7 +164,7 @@ export function PublicHeader() {
                 <Button
                   variant="outline"
                   size="lg"
-                  className="h-11 w-full justify-between px-4"
+                  className="h-11 w-full justify-between border-primary/35 bg-primary/[0.06] px-4 text-primary hover:bg-primary/12 hover:text-primary"
                   render={
                     <Link
                       href="/login/employee"
