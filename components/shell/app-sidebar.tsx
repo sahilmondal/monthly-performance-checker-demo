@@ -3,6 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { motion } from "motion/react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
   ChartLineData01Icon,
@@ -26,6 +27,7 @@ import {
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { CrystalLogo } from "@/components/brand/crystal-logo";
+import { CRYSTAL_SPRING } from "@/components/motion/primitives";
 import type { SessionUserLite } from "@/components/shared/api-client";
 import { cn } from "@/lib/utils";
 
@@ -107,7 +109,15 @@ export function AppSidebar({
                   ? pathname === item.href
                   : pathname.startsWith(item.href);
               return (
-                <SidebarMenuItem key={item.href}>
+                <SidebarMenuItem key={item.href} className="relative">
+                  {active ? (
+                    <motion.span
+                      layoutId="sidebar-active-rail"
+                      transition={CRYSTAL_SPRING}
+                      aria-hidden
+                      className="absolute top-1.5 bottom-1.5 left-0 z-10 w-0.5 rounded-full bg-primary group-data-[collapsible=icon]:hidden"
+                    />
+                  ) : null}
                   <SidebarMenuButton
                     isActive={active}
                     render={<Link href={item.href} />}

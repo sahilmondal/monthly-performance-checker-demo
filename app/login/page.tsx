@@ -71,18 +71,25 @@ export default function LoginGatewayPage() {
       </Suspense>
 
       <div className="max-w-xl">
-        <h1 className="font-heading text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
+        <div className="inline-flex items-center gap-2 rounded-full border border-border bg-muted/45 px-3 py-1 text-xs text-muted-foreground">
+          <span className="size-1.5 rounded-full bg-primary" aria-hidden />
+          Quick sign-in enabled for testing
+        </div>
+        <h1 className="mt-3 font-heading text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
           Choose how you sign in
         </h1>
         <p className="mt-3 text-base leading-relaxed text-muted-foreground">
-          Crystal People keeps manager and employee views separate. Pick your portal — demo
-          accounts sign in with one click.
+          Crystal People keeps manager and employee portals separate. Pick your role below —
+          1-click quick sign-ins are included for fast testing alongside email &amp; passcode.
         </p>
       </div>
 
       <div className="mt-8 grid gap-4 sm:grid-cols-2">
         {ROLES.map((role) => (
-          <Card key={role.href} className="flex flex-col">
+          <Card
+            key={role.href}
+            className="flex flex-col transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md"
+          >
             <CardHeader>
               <div className="flex size-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
                 <HugeiconsIcon icon={role.icon} strokeWidth={1.8} className="size-5" />

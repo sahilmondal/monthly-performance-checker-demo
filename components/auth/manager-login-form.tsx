@@ -98,10 +98,15 @@ export function ManagerLoginForm() {
 
   return (
     <div className="grid gap-4">
-      <div className="rounded-xl border border-border bg-card p-5">
-        <p className="text-sm font-medium text-foreground">One-click demo access</p>
+      <div className="rounded-xl border border-primary/20 bg-card p-5 shadow-xs">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-sm font-medium text-foreground">Quick sign-in (for testing)</p>
+          <span className="rounded-full bg-primary/10 px-2 py-0.5 font-mono text-[0.68rem] font-medium text-primary">
+            1-click demo
+          </span>
+        </div>
         <p className="mt-1 text-sm text-muted-foreground">
-          Evaluators can enter the manager workspace instantly as Priya Sharma.
+          Added for quick evaluator testing — enter the manager workspace immediately as Priya Sharma.
         </p>
         {loadingDemo ? (
           <div className="mt-4 flex items-center gap-2 text-sm text-muted-foreground">

@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { AnimatePresence, motion } from "motion/react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
   CheckmarkCircle02Icon,
@@ -19,6 +20,7 @@ import { DeltaPill } from "@/components/shared/delta-pill";
 import { EmptyState, InlineError } from "@/components/shared/empty-state";
 import { ScoreSelector } from "@/components/manager/score-selector";
 import { AiCopilotPanel, type Scores } from "@/components/manager/ai-copilot-panel";
+import { CRYSTAL_EASE, CRYSTAL_SPRING } from "@/components/motion/primitives";
 import {
   avg,
   currentMonth,
@@ -313,11 +315,24 @@ export function ReviewStudio({
       {/* KPI strip */}
       <div className="grid grid-cols-2 overflow-hidden rounded-xl border border-border bg-card lg:grid-cols-4">
         <div className="border-r border-border px-4 py-3.5">
-          <p className="text-xs text-muted-foreground">Reviewed</p>
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-xs text-muted-foreground">Reviewed</p>
+            <span className="font-mono text-[0.7rem] tabular-nums text-primary">
+              {completionPct}%
+            </span>
+          </div>
           <p className="mt-1 font-mono text-xl font-semibold tabular-nums">
             {reviewedCount}
-            <span className="text-sm font-normal text-muted-foreground"> / {total} · {completionPct}%</span>
+            <span className="text-sm font-normal text-muted-foreground"> / {total}</span>
           </p>
+          <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-muted">
+            <motion.div
+              className="h-full rounded-full bg-primary"
+              initial={false}
+              animate={{ width: `${completionPct}%` }}
+              transition={CRYSTAL_SPRING}
+            />
+          </div>
         </div>
         <div className="border-border px-4 py-3.5 lg:border-r">
           <p className="text-xs text-muted-foreground">Team average</p>
@@ -406,18 +421,26 @@ export function ReviewStudio({
                 {filtered.map((emp) => {
                   const isSelected = emp.id === selectedId;
                   return (
-                    <li key={emp.id}>
+                    <li key={emp.id} className="relative">
                       <button
                         type="button"
                         onClick={() => selectEmployee(emp)}
                         aria-current={isSelected ? "true" : undefined}
                         className={cn(
-                          "flex w-full items-center gap-3 rounded-lg border px-3 py-2.5 text-left transition-colors",
+                          "relative flex w-full items-center gap-3 rounded-lg border px-3 py-2.5 text-left transition-colors",
                           isSelected
-                            ? "border-primary/50 bg-primary/5"
+                            ? "border-primary/45 bg-primary/[0.06]"
                             : "border-transparent hover:bg-accent/70",
                         )}
                       >
+                        {isSelected ? (
+                          <motion.span
+                            layoutId="roster-active-indicator"
+                            transition={CRYSTAL_SPRING}
+                            aria-hidden
+                            className="absolute top-2 bottom-2 left-0 w-0.5 rounded-full bg-primary"
+                          />
+                        ) : null}
                         <Avatar size="sm" className="bg-primary/10">
                           <AvatarFallback className="bg-primary/10 text-xs font-semibold text-primary">
                             {emp.avatarInitials}
@@ -464,7 +487,14 @@ export function ReviewStudio({
               />
             </div>
           ) : (
-            <>
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={selected.id}
+                initial={{ opacity: 0, y: 4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.16, ease: CRYSTAL_EASE }}
+              >
               <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border px-5 py-4">
                 <div className="flex items-center gap-3">
                   <Avatar size="lg" className="bg-primary/10">
@@ -526,12 +556,20 @@ export function ReviewStudio({
                       disabled={saving}
                     />
 
-                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-muted/60 px-3.5 py-2.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border/70 bg-muted/45 px-3.5 py-2.5">
                       <span className="text-sm text-muted-foreground">
                         Live overall{" "}
-                        <span className="font-normal">(average of the three scores)</span>
+                        <span className="font-normal">(average of 3 scores)</span>
                       </span>
-                      <span className="flex items-center gap-2">
+                      <span className="flex flex-wrap items-center gap-2">
+                        <DeltaPill
+                          delta={
+                            selected.previousOverallScore !== null
+                              ? liveOverall - selected.previousOverallScore
+                              : null
+                          }
+                          suffix="vs prev"
+                        />
                         <ScoreBadge score={liveOverall} showBandLabel />
                         <span className="font-mono text-sm font-semibold tabular-nums">
                           {liveOverall.toFixed(2)} / 5.00
@@ -632,7 +670,8 @@ export function ReviewStudio({
                   </p>
                 </TabsContent>
               </Tabs>
-            </>
+              </motion.div>
+            </AnimatePresence>
           )}
         </section>
       </div>

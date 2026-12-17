@@ -3,6 +3,7 @@ import { Geist_Mono, Inter, Raleway } from "next/font/google";
 import "./globals.css";
 import { cn } from "@/lib/utils";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { MotionProvider } from "@/components/motion/primitives";
 
 const ralewayHeading = Raleway({
   subsets: ["latin"],
@@ -45,7 +46,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       )}
     >
       <body className="flex min-h-full flex-col bg-background text-foreground">
-        <TooltipProvider delay={300}>{children}</TooltipProvider>
+        <MotionProvider>
+          <TooltipProvider delay={300}>{children}</TooltipProvider>
+        </MotionProvider>
       </body>
     </html>
   );
