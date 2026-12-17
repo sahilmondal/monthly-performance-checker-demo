@@ -2,7 +2,6 @@ import Link from "next/link";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
   ListViewIcon,
-  SnowflakeIcon,
   SparklesIcon,
   TaskDone01Icon,
 } from "@hugeicons/core-free-icons";
@@ -10,37 +9,41 @@ import { Button } from "@/components/ui/button";
 import { PublicHeader } from "@/components/brand/public-header";
 import { CrystalLogo } from "@/components/brand/crystal-logo";
 import { HeroInteractivePreview } from "@/components/landing/hero-interactive-preview";
+import { HeroReveal } from "@/components/motion/primitives";
 
 const CAPABILITIES = [
   {
     icon: TaskDone01Icon,
     title: "Structured monthly scoring",
-    body: "One consistent 1–5 rubric — Output Quality, Attendance, Teamwork — for all 20 team members, with a written note on every check-in.",
+    body: "One consistent 1–5 rubric across Output Quality, Attendance, and Teamwork for all 20 team members, paired with a mandatory written note.",
   },
   {
     icon: SparklesIcon,
     title: "Gemini review coaching",
-    body: "Draft feedback from rough notes, catch score–comment mismatches before saving, and get a Team Pulse Brief that flags who needs a 1:1.",
+    body: "Turn shorthand shift notes into constructive feedback, catch score–comment mismatches before saving, and spot who needs a 1:1 with Team Pulse.",
   },
   {
     icon: ListViewIcon,
     title: "A timeline employees trust",
-    body: "Every month stays visible: scores, dimension meters, and the full manager comment in one clean chronological record.",
+    body: "Every monthly check-in stays readable in one chronological record — scores, dimension meters, timestamps, and 30-day growth goals.",
   },
 ];
 
-const MONTH_STEPS = [
+const CADENCE = [
   {
-    title: "Score the month",
-    body: "Priya scores each team member across the three dimensions and writes feedback — with Gemini drafting help when notes are rough.",
+    label: "1. Score & draft",
+    title: "Run the monthly check-in",
+    body: "Priya selects each team member, sets 1–5 scores, and uses Gemini Copilot when shorthand notes need polishing.",
   },
   {
-    title: "Check alignment",
-    body: "Before saving, an alignment check confirms the written feedback actually matches the numbers being recorded.",
+    label: "2. Align before saving",
+    title: "Catch score–comment drift",
+    body: "An automatic alignment check verifies the written note actually explains any low or declining dimension score.",
   },
   {
-    title: "Grow from feedback",
-    body: "Each employee sees their trajectory and a Personal Growth Brief with three concrete 30-day goals for the next month.",
+    label: "3. Track & grow",
+    title: "Share clear next steps",
+    body: "Employees see their full score trajectory on a clean timeline alongside three personalized 30-day micro-goals.",
   },
 ];
 
@@ -51,21 +54,24 @@ export default function HomePage() {
 
       <main className="flex-1">
         {/* Hero */}
-        <section className="border-b border-border">
-          <div className="mx-auto grid w-full max-w-6xl items-center gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:gap-14 lg:py-20">
-            <div className="max-w-xl">
-              <p className="flex items-center gap-2 text-sm font-medium text-primary">
-                <HugeiconsIcon icon={SnowflakeIcon} strokeWidth={2} className="size-4" />
-                Monthly performance check-ins for Crystal Group
-              </p>
-              <h1 className="mt-4 font-heading text-4xl leading-[1.08] font-semibold tracking-tight text-foreground sm:text-5xl lg:text-[3.4rem]">
+        <section className="relative overflow-hidden border-b border-border">
+          <div className="mx-auto grid w-full max-w-6xl items-center gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[1.04fr_0.96fr] lg:gap-14 lg:py-20">
+            <HeroReveal className="max-w-xl">
+              <div className="inline-flex items-center gap-2 rounded-full border border-border bg-muted/45 px-3 py-1 text-xs text-muted-foreground">
+                <span className="size-1.5 rounded-full bg-score-exceptional" aria-hidden />
+                Crystal Group · Cold Chain Operations · 20-person team
+              </div>
+
+              <h1 className="mt-5 font-heading text-4xl leading-[1.06] font-semibold tracking-tight text-foreground sm:text-5xl lg:text-[3.35rem]">
                 Fair scores, useful feedback, every single month.
               </h1>
-              <p className="mt-5 text-base leading-relaxed text-muted-foreground sm:text-lg">
-                Crystal People gives Priya Sharma and the 20-person cold-chain team one shared
+
+              <p className="mt-5 max-w-[54ch] text-base leading-relaxed text-muted-foreground sm:text-lg">
+                Crystal People gives operations managers and cold-chain staff one shared
                 rhythm: score Output Quality, Attendance, and Teamwork in minutes, back every
-                number with a real note, and hand each person a clear record of how they are doing.
+                rating with a real note, and hand each employee a clear growth timeline.
               </p>
+
               <div className="mt-7 flex flex-wrap gap-3">
                 <Button size="lg" render={<Link href="/login/manager" />}>
                   Enter Manager Portal
@@ -74,22 +80,34 @@ export default function HomePage() {
                   View Employee Timeline
                 </Button>
               </div>
-              <p className="mt-5 font-mono text-xs tabular-nums text-muted-foreground">
-                Demo sign-in is one click — no password to remember.
-              </p>
-            </div>
 
-            <div className="min-w-0">
+              <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-lg border border-border/80 bg-muted/35 px-3.5 py-2.5 text-xs text-muted-foreground">
+                <span className="font-medium text-foreground">Quick testing enabled:</span>
+                <span>
+                  1-click persona sign-ins are active on both portals (or use passcode{" "}
+                  <code className="rounded bg-background px-1.5 py-0.5 font-mono text-[0.72rem] text-foreground">
+                    crystal2026
+                  </code>
+                  ).
+                </span>
+              </div>
+            </HeroReveal>
+
+            <HeroReveal delay={0.1} className="relative min-w-0">
+              <div
+                aria-hidden
+                className="crystal-grid-surface pointer-events-none absolute -inset-6 -z-10 [mask-image:radial-gradient(ellipse_at_center,black_45%,transparent_78%)]"
+              />
               <HeroInteractivePreview />
               <p className="mt-3 text-center text-xs text-muted-foreground">
-                Interactive preview — the real portals work exactly like this.
+                Live interactive check-in — try adjusting scores or switching to Employee view.
               </p>
-            </div>
+            </HeroReveal>
           </div>
         </section>
 
         {/* Capabilities */}
-        <section className="border-b border-border" aria-label="What Crystal People does">
+        <section className="border-b border-border" aria-label="Core capabilities">
           <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
             <div className="grid sm:grid-cols-3">
               {CAPABILITIES.map((cap, i) => (
@@ -100,8 +118,12 @@ export default function HomePage() {
                     (i > 0 ? "border-t sm:border-t-0 sm:border-l" : "")
                   }
                 >
-                  <HugeiconsIcon icon={cap.icon} strokeWidth={1.8} className="size-5 text-primary" />
-                  <h2 className="mt-3 font-heading text-base font-semibold text-foreground">{cap.title}</h2>
+                  <div className="flex size-9 items-center justify-center rounded-lg border border-border bg-muted/50 text-primary">
+                    <HugeiconsIcon icon={cap.icon} strokeWidth={1.8} className="size-4.5" />
+                  </div>
+                  <h2 className="mt-3.5 font-heading text-base font-semibold text-foreground">
+                    {cap.title}
+                  </h2>
                   <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{cap.body}</p>
                 </div>
               ))}
@@ -109,37 +131,50 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* How a month runs */}
-        <section aria-label="How a month runs">
+        {/* Monthly cadence */}
+        <section aria-label="Monthly check-in cadence">
           <div className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6 lg:py-16">
-            <div className="max-w-lg">
-              <h2 className="font-heading text-2xl font-semibold tracking-tight text-foreground">
-                How a month runs
-              </h2>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                Three steps, repeated monthly. Everything is stored in Postgres, so trends and
-                AI briefs always read from the real record.
-              </p>
+            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+              <div className="max-w-lg">
+                <h2 className="font-heading text-2xl font-semibold tracking-tight text-foreground">
+                  How a monthly cycle runs
+                </h2>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                  One row per employee per month in Supabase Postgres, so trends, alignment
+                  checks, and Gemini briefs always stay grounded in real records.
+                </p>
+              </div>
+              <span className="font-mono text-xs tabular-nums text-muted-foreground">
+                14 / 20 December reviews seeded · 6 ready to score
+              </span>
             </div>
+
             <ol className="mt-8 grid gap-6 sm:grid-cols-3">
-              {MONTH_STEPS.map((step, i) => (
-                <li key={step.title} className="border-t-2 border-foreground/80 pt-4">
-                  <p className="font-mono text-xs tabular-nums text-muted-foreground">
-                    Step {i + 1}
+              {CADENCE.map((step) => (
+                <li
+                  key={step.title}
+                  className="rounded-xl border border-border bg-card p-5 transition-colors hover:border-primary/35"
+                >
+                  <p className="font-mono text-xs font-medium tabular-nums text-primary">
+                    {step.label}
                   </p>
-                  <h3 className="mt-2 font-heading text-base font-semibold text-foreground">{step.title}</h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{step.body}</p>
+                  <h3 className="mt-2 font-heading text-base font-semibold text-foreground">
+                    {step.title}
+                  </h3>
+                  <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+                    {step.body}
+                  </p>
                 </li>
               ))}
             </ol>
 
-            <div className="mt-12 flex flex-col items-start justify-between gap-4 rounded-xl border border-border bg-muted/40 px-5 py-5 sm:flex-row sm:items-center">
+            <div className="mt-10 flex flex-col items-start justify-between gap-4 rounded-xl border border-border bg-muted/35 px-5 py-5 sm:flex-row sm:items-center">
               <div>
                 <p className="font-heading text-base font-semibold text-foreground">
-                  Ready to run December check-ins?
+                  Ready to explore December check-ins?
                 </p>
                 <p className="mt-1 text-sm text-muted-foreground">
-                  Managers score the team; employees see their record and growth brief.
+                  Use 1-click quick sign-in on either portal to test Manager scoring or Employee timelines right away.
                 </p>
               </div>
               <div className="flex flex-wrap gap-2.5">
@@ -157,8 +192,8 @@ export default function HomePage() {
         <div className="mx-auto flex w-full max-w-6xl flex-col items-start justify-between gap-3 px-4 py-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:px-6">
           <CrystalLogo />
           <p>
-            Crystal Group · Cold Chain Solutions — internal hiring prototype, 2026. Monthly
-            check-ins stored in Supabase Postgres.
+            Crystal Group · Cold Chain Solutions — internal hiring prototype, 2026. Data
+            persisted to Supabase Postgres via Drizzle ORM.
           </p>
         </div>
       </footer>

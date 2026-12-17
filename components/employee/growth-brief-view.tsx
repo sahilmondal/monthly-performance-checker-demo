@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { motion } from "motion/react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
   ArrowDown01Icon,
@@ -22,6 +23,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { EmptyState, InlineError } from "@/components/shared/empty-state";
+import { CRYSTAL_EASE } from "@/components/motion/primitives";
 import {
   postJson,
   type EmployeeGrowthBrief,
@@ -295,27 +297,34 @@ export function GrowthBriefView({
             </h2>
             <div className="mt-3 grid gap-3 md:grid-cols-3">
               {brief.microGoals.map((goal, i) => (
-                <Card key={`${goal.title}-${i}`}>
-                  <CardHeader>
-                    <div className="flex items-center justify-between gap-2">
-                      <Badge variant="outline" className="gap-1.5">
-                        <span
-                          className="size-2 rounded-full"
-                          style={{ backgroundColor: DIMENSION_COLORS[goal.dimension] }}
-                          aria-hidden
-                        />
-                        {goal.dimension}
-                      </Badge>
-                      <span className="font-mono text-xs tabular-nums text-muted-foreground">
-                        Goal {i + 1}
-                      </span>
-                    </div>
-                    <CardTitle className="mt-1">{goal.title}</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <p className="text-sm leading-relaxed text-muted-foreground">{goal.actionStep}</p>
-                  </CardContent>
-                </Card>
+                <motion.div
+                  key={`${goal.title}-${i}`}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.28, delay: i * 0.06, ease: CRYSTAL_EASE }}
+                >
+                  <Card className="h-full transition-colors hover:border-primary/35">
+                    <CardHeader>
+                      <div className="flex items-center justify-between gap-2">
+                        <Badge variant="outline" className="gap-1.5">
+                          <span
+                            className="size-2 rounded-full"
+                            style={{ backgroundColor: DIMENSION_COLORS[goal.dimension] }}
+                            aria-hidden
+                          />
+                          {goal.dimension}
+                        </Badge>
+                        <span className="font-mono text-xs tabular-nums text-muted-foreground">
+                          Goal {i + 1}
+                        </span>
+                      </div>
+                      <CardTitle className="mt-1">{goal.title}</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <p className="text-sm leading-relaxed text-muted-foreground">{goal.actionStep}</p>
+                    </CardContent>
+                  </Card>
+                </motion.div>
               ))}
             </div>
             <p className="mt-3 text-xs text-muted-foreground">

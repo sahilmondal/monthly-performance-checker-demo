@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useRouter } from "next/navigation";
+import { motion } from "motion/react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
   Loading03Icon,
@@ -15,6 +15,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { EmptyState, InlineError } from "@/components/shared/empty-state";
+import { CRYSTAL_SPRING } from "@/components/motion/primitives";
 import {
   DEPARTMENTS,
   fetchJson,
@@ -26,18 +27,17 @@ import {
 } from "@/components/shared/api-client";
 import { cn } from "@/lib/utils";
 
-const RECOMMENDED: Array<{ name: string; note: string }> = [
-  { name: "Arjun Mehta", note: "Rising trajectory" },
-  { name: "Ananya Iyer", note: "Steady top performer" },
-  { name: "Vikram Singh", note: "Recent attendance dip" },
+const RECOMMENDED: Array<{ name: string; note: string; dotClass: string }> = [
+  { name: "Arjun Mehta", note: "Steady top performer", dotClass: "bg-score-exceptional" },
+  { name: "Kavya Nair", note: "Rising trajectory", dotClass: "bg-score-strong" },
+  { name: "Rohan Kulkarni", note: "Attendance dip", dotClass: "bg-score-watch" },
 ];
 
-function recommendedNote(user: DemoUser): string {
-  return RECOMMENDED.find((r) => r.name.toLowerCase() === user.name.toLowerCase())?.note ?? "";
+function recommendedMeta(user: DemoUser) {
+  return RECOMMENDED.find((r) => r.name.toLowerCase() === user.name.toLowerCase()) ?? null;
 }
 
 export function EmployeeLoginPicker() {
-  const router = useRouter();
   const [users, setUsers] = React.useState<DemoUser[]>([]);
   const [loading, setLoading] = React.useState(true);
   const [loadError, setLoadError] = React.useState<string | null>(null);
@@ -48,6 +48,13 @@ export function EmployeeLoginPicker() {
   const [email, setEmail] = React.useState("");
   const [passcode, setPasscode] = React.useState("");
   const [formBusy, setFormBusy] = React.useState(false);
+
+  React.useEffect(() => {
+    return () => {
+      setSigningId(null);
+      setFormBusy(false);
+    };
+  }, []);
 
   React.useEffect(() => {
     let cancelled = false;
@@ -107,8 +114,7 @@ export function EmployeeLoginPicker() {
         userId: user.id,
         expectedRole: "employee",
       });
-      router.push(loginRedirect(result, "employee"));
-      router.refresh();
+      window.location.assign(loginRedirect(result, "employee"));
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not sign in as this employee.");
       setSigningId(null);
@@ -126,8 +132,7 @@ export function EmployeeLoginPicker() {
         passcode,
         expectedRole: "employee",
       });
-      router.push(loginRedirect(result, "employee"));
-      router.refresh();
+      window.location.assign(loginRedirect(result, "employee"));
     } catch (e) {
       setError(e instanceof Error ? e.message : "Email or passcode did not match an employee account.");
       setFormBusy(false);
@@ -135,18 +140,21 @@ export function EmployeeLoginPicker() {
   };
 
   const personCard = (user: DemoUser, opts?: { recommended?: boolean }) => {
-    const note = recommendedNote(user);
+    const meta = recommendedMeta(user);
     const busy = signingId === user.id;
     return (
-      <button
+      <motion.button
         key={user.id}
         type="button"
+        whileHover={{ y: -1.5 }}
+        whileTap={{ scale: 0.99 }}
+        transition={CRYSTAL_SPRING}
         onClick={() => signInAs(user)}
         disabled={signingId !== null}
         className={cn(
           "group flex w-full items-center gap-3 rounded-xl border border-border bg-card px-3.5 py-3 text-left transition-colors",
-          "hover:border-primary/40 hover:bg-accent/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
-          busy && "border-primary/40 bg-primary/5",
+          "hover:border-primary/45 hover:bg-accent/55 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+          busy && "border-primary/45 bg-primary/5",
         )}
       >
         <Avatar className="bg-primary/10">
@@ -157,9 +165,10 @@ export function EmployeeLoginPicker() {
         <span className="min-w-0 flex-1 leading-tight">
           <span className="flex flex-wrap items-center gap-1.5">
             <span className="truncate text-sm font-medium text-foreground">{user.name}</span>
-            {opts?.recommended && note ? (
-              <Badge variant="secondary" className="h-4.5 px-1.5 text-[0.65rem]">
-                {note}
+            {opts?.recommended && meta ? (
+              <Badge variant="secondary" className="h-4.5 gap-1 px-1.5 text-[0.65rem]">
+                <span className={cn("size-1.5 rounded-full", meta.dotClass)} aria-hidden />
+                {meta.note}
               </Badge>
             ) : null}
           </span>
@@ -179,16 +188,21 @@ export function EmployeeLoginPicker() {
             Continue
           </span>
         )}
-      </button>
+      </motion.button>
     );
   };
 
   return (
     <Tabs defaultValue="quick" className="w-full">
-      <TabsList aria-label="Employee sign-in method">
-        <TabsTrigger value="quick">Quick sign-in</TabsTrigger>
-        <TabsTrigger value="email">Email &amp; passcode</TabsTrigger>
-      </TabsList>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <TabsList aria-label="Employee sign-in method">
+          <TabsTrigger value="quick">Quick sign-in (testing)</TabsTrigger>
+          <TabsTrigger value="email">Email &amp; passcode</TabsTrigger>
+        </TabsList>
+        <span className="text-xs text-muted-foreground">
+          1-click personas added for fast evaluator testing
+        </span>
+      </div>
 
       <TabsContent value="quick" className="mt-5">
         {error ? <InlineError message={error} className="mb-4" /> : null}
@@ -200,7 +214,7 @@ export function EmployeeLoginPicker() {
               Recommended for a first look
             </p>
             <p className="mt-1 text-sm text-muted-foreground">
-              Three different stories: rising, steady-high, and recovering after a dip.
+              Three contrasting check-in arcs: steady top performer, rising trajectory, and an attendance dip.
             </p>
             <div className="mt-3 grid gap-2.5 sm:grid-cols-3">
               {recommended.map((u) => personCard(u, { recommended: true }))}

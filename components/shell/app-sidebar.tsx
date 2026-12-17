@@ -2,7 +2,8 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
+import { motion } from "motion/react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
   ChartLineData01Icon,
@@ -26,6 +27,7 @@ import {
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { CrystalLogo } from "@/components/brand/crystal-logo";
+import { CRYSTAL_SPRING } from "@/components/motion/primitives";
 import type { SessionUserLite } from "@/components/shared/api-client";
 import { cn } from "@/lib/utils";
 
@@ -56,13 +58,18 @@ export function AppSidebar({
   ...props
 }: React.ComponentProps<typeof Sidebar> & { session: SessionUserLite }) {
   const pathname = usePathname() ?? "";
-  const router = useRouter();
   const [signingOut, setSigningOut] = React.useState(false);
   const isManager = session.role === "manager";
   const nav = isManager ? MANAGER_NAV : EMPLOYEE_NAV;
   const groupLabel = isManager ? "Workspace" : "My Performance";
   const switchHref = isManager ? "/login/employee?switch=1" : "/login/manager?switch=1";
   const switchLabel = isManager ? "Switch to employee view" : "Switch to manager view";
+
+  React.useEffect(() => {
+    return () => {
+      setSigningOut(false);
+    };
+  }, []);
 
   const handleSignOut = async () => {
     setSigningOut(true);
@@ -76,8 +83,9 @@ export function AppSidebar({
     } catch {
       // Cookie clearing is best-effort on the client; always leave the shell.
     } finally {
-      router.push("/login");
-      router.refresh();
+      // Full navigation clears Next 16 <Activity> and Router Cache state on sign-out.
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+      window.location.assign("/login");
     }
   };
 
@@ -107,7 +115,15 @@ export function AppSidebar({
                   ? pathname === item.href
                   : pathname.startsWith(item.href);
               return (
-                <SidebarMenuItem key={item.href}>
+                <SidebarMenuItem key={item.href} className="relative">
+                  {active ? (
+                    <motion.span
+                      layoutId="sidebar-active-rail"
+                      transition={CRYSTAL_SPRING}
+                      aria-hidden
+                      className="absolute top-1.5 bottom-1.5 left-0 z-10 w-0.5 rounded-full bg-primary group-data-[collapsible=icon]:hidden"
+                    />
+                  ) : null}
                   <SidebarMenuButton
                     isActive={active}
                     render={<Link href={item.href} />}

@@ -7,7 +7,7 @@ Internal monthly performance check-in prototype for **Crystal Group** (*Cold Cha
 ## Key Features
 
 - **Landing Page (`/`):** Editorial overview with an interactive Manager / Employee check-in preview.
-- **Separate Role-Based Auth Screens (`/login`, `/login/manager`, `/login/employee`):** Dummy HMAC-cookie session auth with 1-click demo personas (1 Manager + 20 Employees) and credential login (`crystal2026`).
+- **Separate Role-Based Auth Screens (`/login`, `/login/manager`, `/login/employee`):** Dummy HMAC-cookie session auth. **1-click quick sign-ins were intentionally added for quick testing purposes** (1 Manager + 20 Employee personas) alongside the standard email & passcode (`crystal2026`) form.
 - **Manager Workspace (`/manager`, `/manager/team`, `/manager/insights`):**
   - Split **Review Studio** with 20-employee roster, completion tracking (`14 / 20 Reviewed`), `1–5` segmented scoring for **Output Quality**, **Attendance**, and **Teamwork**, and idempotent monthly upserts.
   - **Gemini Review Copilot & Alignment Guardrail:** Draft constructive feedback from shorthand notes and catch score-vs-comment mismatches before saving.
@@ -64,9 +64,9 @@ Internal monthly performance check-in prototype for **Crystal Group** (*Cold Cha
 
 ---
 
-## Demo Credentials (Seeded Data)
+## Demo Credentials & Quick Sign-In (Seeded Data)
 
-All seeded accounts share the demo passcode **`crystal2026`**, or you can sign in with **1-click** on `/login/manager` and `/login/employee`.
+> **Testing Note:** Because the assignment does not require a production auth system, **1-click quick sign-ins were added on `/login/manager` and `/login/employee` for quick testing purposes** so evaluators can switch between Manager and Employee views effortlessly. You can also test the credential form with passcode **`crystal2026`**.
 
 ### Manager Account (`/login/manager`)
 | Role | Name | Email | Passcode | Department |

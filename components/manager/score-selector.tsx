@@ -1,5 +1,7 @@
 "use client";
 
+import { motion } from "motion/react";
+import { CRYSTAL_SPRING } from "@/components/motion/primitives";
 import { cn } from "@/lib/utils";
 
 const SCALE_LABELS: Record<number, string> = {
@@ -55,14 +57,21 @@ export function ScoreSelector({
                 }
               }}
               className={cn(
-                "h-10 flex-1 rounded-lg border font-mono text-sm font-semibold tabular-nums transition-colors",
+                "relative z-10 h-10 flex-1 rounded-lg border font-mono text-sm font-semibold tabular-nums transition-colors",
                 "focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50",
                 selected
                   ? "border-transparent text-white shadow-sm"
                   : "border-border bg-background text-muted-foreground hover:border-foreground/35 hover:text-foreground",
               )}
-              style={selected ? { backgroundColor: chartVar } : undefined}
             >
+              {selected ? (
+                <motion.span
+                  layoutId={`score-pill-${label}`}
+                  transition={CRYSTAL_SPRING}
+                  className="absolute inset-0 -z-10 rounded-lg"
+                  style={{ backgroundColor: chartVar }}
+                />
+              ) : null}
               {n}
             </button>
           );

@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { motion } from "motion/react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { SparklesIcon } from "@hugeicons/core-free-icons";
 import { Badge } from "@/components/ui/badge";
@@ -8,6 +9,7 @@ import { ScoreBadge, bandDotClass, scoreBand } from "@/components/shared/score-b
 import { DimensionMeter } from "@/components/shared/score-dimension-bars";
 import { DeltaPill } from "@/components/shared/delta-pill";
 import { EmptyState, InlineError } from "@/components/shared/empty-state";
+import { CRYSTAL_EASE, CRYSTAL_SPRING } from "@/components/motion/primitives";
 import {
   fetchJson,
   formatTimestamp,
@@ -91,29 +93,40 @@ export function FeedbackTimeline({
           </p>
         </div>
         <div className="flex flex-wrap gap-1.5" role="group" aria-label="Highlight a dimension">
-          {DIM_FILTERS.map((f) => (
-            <button
-              key={f.key}
-              type="button"
-              onClick={() => setFilter(f.key)}
-              aria-pressed={filter === f.key}
-              className={cn(
-                "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors",
-                filter === f.key
-                  ? "border-primary bg-primary text-primary-foreground"
-                  : "border-border bg-background text-muted-foreground hover:text-foreground",
-              )}
-            >
-              {f.chartVar ? (
-                <span
-                  className="size-2 rounded-full"
-                  style={{ backgroundColor: filter === f.key ? "currentColor" : f.chartVar }}
-                  aria-hidden
-                />
-              ) : null}
-              {f.label}
-            </button>
-          ))}
+          {DIM_FILTERS.map((f) => {
+            const active = filter === f.key;
+            return (
+              <button
+                key={f.key}
+                type="button"
+                onClick={() => setFilter(f.key)}
+                aria-pressed={active}
+                className={cn(
+                  "relative z-10 inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors",
+                  active
+                    ? "border-transparent text-primary-foreground"
+                    : "border-border bg-background text-muted-foreground hover:text-foreground",
+                )}
+              >
+                {active ? (
+                  <motion.span
+                    layoutId="timeline-dim-pill"
+                    transition={CRYSTAL_SPRING}
+                    aria-hidden
+                    className="absolute inset-0 -z-10 rounded-full bg-primary"
+                  />
+                ) : null}
+                {f.chartVar ? (
+                  <span
+                    className="size-2 rounded-full"
+                    style={{ backgroundColor: active ? "currentColor" : f.chartVar }}
+                    aria-hidden
+                  />
+                ) : null}
+                {f.label}
+              </button>
+            );
+          })}
         </div>
       </div>
 
@@ -142,7 +155,13 @@ export function FeedbackTimeline({
           {reviewsDesc.map((review, i) => {
             const band = scoreBand(review.overallScore);
             return (
-              <li key={review.id} className="relative">
+              <motion.li
+                key={review.id}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.28, delay: Math.min(i * 0.05, 0.25), ease: CRYSTAL_EASE }}
+                className="relative"
+              >
                 <span
                   className={cn(
                     "absolute top-5 -left-[calc(1.5rem+7px)] size-3.5 rounded-full ring-4 ring-background sm:-left-[calc(2rem+7px)]",
@@ -150,7 +169,7 @@ export function FeedbackTimeline({
                   )}
                   aria-hidden
                 />
-                <article className="rounded-xl border border-border bg-card px-4 py-4 sm:px-5 sm:py-5">
+                <article className="rounded-xl border border-border bg-card px-4 py-4 transition-colors hover:border-primary/30 sm:px-5 sm:py-5">
                   <div className="flex flex-wrap items-start justify-between gap-2.5">
                     <div className="leading-tight">
                       <h2 className="font-heading text-base font-semibold">
@@ -183,9 +202,11 @@ export function FeedbackTimeline({
                     })}
                   </div>
 
-                  <p className="mt-4 max-w-[68ch] border-t border-border pt-3.5 text-[0.95rem] leading-relaxed text-foreground/90">
-                    {review.comment}
-                  </p>
+                  <div className="mt-4 border-t border-border pt-3.5">
+                    <p className="max-w-[68ch] border-l-2 border-primary/35 pl-3.5 text-[0.95rem] leading-relaxed text-foreground/90">
+                      {review.comment}
+                    </p>
+                  </div>
 
                   {review.aiAssisted ? (
                     <div className="mt-3">
@@ -196,7 +217,7 @@ export function FeedbackTimeline({
                     </div>
                   ) : null}
                 </article>
-              </li>
+              </motion.li>
             );
           })}
         </ol>

@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { useRouter } from "next/navigation";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Loading03Icon } from "@hugeicons/core-free-icons";
 import { Button } from "@/components/ui/button";
@@ -21,13 +20,18 @@ import {
 import { cn } from "@/lib/utils";
 
 export function ManagerLoginForm() {
-  const router = useRouter();
   const [manager, setManager] = React.useState<DemoUser | null>(null);
   const [loadingDemo, setLoadingDemo] = React.useState(true);
   const [email, setEmail] = React.useState("priya.sharma@crystalgroup.in");
   const [passcode, setPasscode] = React.useState("");
   const [error, setError] = React.useState<string | null>(null);
   const [busy, setBusy] = React.useState<"demo" | "form" | null>(null);
+
+  React.useEffect(() => {
+    return () => {
+      setBusy(null);
+    };
+  }, []);
 
   React.useEffect(() => {
     let cancelled = false;
@@ -53,8 +57,7 @@ export function ManagerLoginForm() {
   }, []);
 
   const finish = (result: LoginResult | null) => {
-    router.push(loginRedirect(result, "manager"));
-    router.refresh();
+    window.location.assign(loginRedirect(result, "manager"));
   };
 
   const signInDemo = async () => {
@@ -98,10 +101,15 @@ export function ManagerLoginForm() {
 
   return (
     <div className="grid gap-4">
-      <div className="rounded-xl border border-border bg-card p-5">
-        <p className="text-sm font-medium text-foreground">One-click demo access</p>
+      <div className="rounded-xl border border-primary/20 bg-card p-5 shadow-xs">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-sm font-medium text-foreground">Quick sign-in (for testing)</p>
+          <span className="rounded-full bg-primary/10 px-2 py-0.5 font-mono text-[0.68rem] font-medium text-primary">
+            1-click demo
+          </span>
+        </div>
         <p className="mt-1 text-sm text-muted-foreground">
-          Evaluators can enter the manager workspace instantly as Priya Sharma.
+          Added for quick evaluator testing — enter the manager workspace immediately as Priya Sharma.
         </p>
         {loadingDemo ? (
           <div className="mt-4 flex items-center gap-2 text-sm text-muted-foreground">
